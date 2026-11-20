@@ -107,6 +107,11 @@ names a server, an enabled state that follows the configuration) XAML cannot
 express it, so the menu is built in code-behind and assigned to
 `Control.ContextMenu`. `FloatingSpeedWindow.BuildMenu` is the example.
 
+When two surfaces show the same dynamic menu, the builder is shared instead of
+copied: `Services/WebConsoleMenu.Fill` fills the *Open web UI* submenu for both
+the desktop widget and the floating chip, so a new server reaches both menus
+and their labels cannot drift.
+
 ---
 
 ## Accessibility

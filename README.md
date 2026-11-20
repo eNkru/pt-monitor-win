@@ -283,10 +283,11 @@ aggregate rates as the panel and `—` when no server is online.
 - **Double-click** — opens the web console of the first enabled server in the
   default browser (`http://host:port/` for qBittorrent,
   `http://host:port/transmission/web/` for Transmission) — the same target as
-  the *Open &lt;server&gt; web UI* menu item below.
+  the first entry of the *Open web UI* submenu below.
 - **Right-click** — opens a small menu:
-  - **Open <server> web UI** — the first configured server's web console in the
-    default browser (`http://host:port/` for qBittorrent,
+  - **Open web UI** — a submenu with one entry per configured server, in the
+    order they appear in Preferences; each opens that server's web console in
+    the default browser (`http://host:port/` for qBittorrent,
     `http://host:port/transmission/web/` for Transmission). Disabled when no
     server is configured.
   - **Hide floating speed window** — hides the chip and remembers the choice;
@@ -329,9 +330,10 @@ well, so the text stays readable on a bright wallpaper too.
   the double-click and the menu keep working; the card simply cannot be moved
   by accident. The state survives a restart.
 - **Double-click** — opens the web console of the first enabled server in the
-  default browser (the same target as the *Open &lt;server&gt; web UI* item).
-- **Right-click** — a small menu: open web console / lock (unlock) position /
-  hide the widget / quit.
+  default browser (the same target as the first entry of the *Open web UI*
+  submenu).
+- **Right-click** — a small menu: *Open web UI* (a submenu with one entry per
+  configured server) / lock (unlock) position / hide the widget / quit.
 - **Toggle** — tray menu → *Show desktop widget*, or the matching Preferences
   checkbox. Off by default.
 
