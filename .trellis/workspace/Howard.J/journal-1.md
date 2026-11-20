@@ -1074,3 +1074,37 @@ Session summary was not supplied.
 ### Next Steps
 
 - On Windows: check the live corner click-through and the bezel contrast on a bright and a dark desktop
+
+
+## Session 23: Widget menus: open any configured server's web UI
+<!-- trellis-session: v=2 fp=115aa8ba4e533361 -->
+
+**Date**: 2026-11-20
+**Task**: Widget menus: open any configured server's web UI
+**Branch**: `main`
+
+### Summary
+
+The desktop widget and the floating chip offered only the first enabled server's web UI in their right-click menu. Replaced that item with an Open web UI submenu listing every enabled server, built by the shared Services/WebConsoleMenu.Fill helper so both surfaces stay identical. Each entry opens that server's own WebUiUri; the parent is disabled when nothing is enabled. RefreshMenu rebuilds the submenu on settings/language changes, so renames and enable/disable need no restart.
+
+### Main Changes
+
+- Shared WebConsoleMenu builder feeds the submenu on both surfaces; AppServices.OpenServerWebConsole(ServerConfig) is now the single open path (double-click still opens the first enabled server)
+- Added the L10n key 'Open web UI' (打开网页界面), dropped the now-unused 'Open web console' entry
+- README widget/chip sections and component-guidelines document the submenu and the shared-builder rule
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `42271fb` | feat(menu): open any server's web UI from the widgets |
+| `f5dc71f` | docs: describe the Open web UI submenu |
+
+### Testing
+
+- [OK] Release build OK; CLI --selftest 700 checks OK; 156 Core tests OK
+- [OK] Menu not clicked by hand (no interactive UI session on this box) — needs a quick check on the running app
+
+### Status
+
+[OK] **Completed**
