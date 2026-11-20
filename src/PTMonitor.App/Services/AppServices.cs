@@ -447,11 +447,19 @@ public sealed class AppServices
     {
         var server = Settings.Servers.FirstOrDefault(candidate => candidate.IsEnabled);
         if (server is null) return;
+        OpenServerWebConsole(server);
+    }
+
+    /// <summary>
+    /// Opens one server's web UI in the default browser. An unusable host
+    /// silently does nothing (the menu item stays).
+    /// </summary>
+    public void OpenServerWebConsole(ServerConfig server)
+    {
         Uri uri;
         try { uri = server.WebUiUri(); }
         catch
         {
-            // An unusable host silently does nothing (the menu item stays).
             return;
         }
         UrlLauncher.Open(uri);

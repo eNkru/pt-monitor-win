@@ -78,8 +78,9 @@ public partial class DesktopWidgetWindow : Window
 
     private bool _locked;
 
-    // The menu is built in code: the first item names the server it opens and
-    // is disabled when there is none, which XAML cannot express.
+    // The menu is built in code: the open-web-UI item carries a submenu with
+    // one entry per configured server and is disabled when there is none,
+    // which XAML cannot express.
     private readonly MenuItem _openWebConsoleItem = new();
     private readonly MenuItem _lockItem = new();
     private readonly MenuItem _hideItem = new();
@@ -472,17 +473,13 @@ public partial class DesktopWidgetWindow : Window
     }
 
     /// <summary>
-    /// Refreshes the menu headers. The first one names the server it opens,
-    /// so it follows the configuration and not only the language.
+    /// Refreshes the menu headers. The web-UI submenu follows the
+    /// configuration, so adding or removing a server shows up without a
+    /// restart; the labels follow the language.
     /// </summary>
     private void RefreshMenu()
     {
-        var server = AppServices.Instance.Settings.Servers
-            .FirstOrDefault(candidate => candidate.IsEnabled);
-        _openWebConsoleItem.Header = server is null
-            ? L10n.S("Open web console")
-            : L10n.OpenInWebUi(server.DisplayName);
-        _openWebConsoleItem.IsEnabled = server is not null;
+        WebConsoleMenu.Fill(_openWebConsoleItem);
         _lockItem.Header = _locked ? L10n.S("Unlock position") : L10n.S("Lock position");
         _hideItem.Header = L10n.S("Hide desktop widget");
         _quitItem.Header = L10n.S("Quit PT Monitor");
