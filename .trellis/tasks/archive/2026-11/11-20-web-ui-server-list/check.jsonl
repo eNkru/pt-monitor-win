@@ -1,0 +1,1 @@
+{"file": ".trellis/spec/frontend/quality-guidelines.md", "reason": "the App layer has no automated gate: build + selftest/test + manual menu check are the gate for this task"}
