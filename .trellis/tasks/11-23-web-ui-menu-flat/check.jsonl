@@ -1,0 +1,2 @@
+{"file": ".trellis/spec/frontend/component-guidelines.md", "reason": "verify no Click action sits on a menu parent"}
+{"file": ".trellis/spec/frontend/quality-guidelines.md", "reason": "build/selftest/test gate before reporting done"}

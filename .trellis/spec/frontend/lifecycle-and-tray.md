@@ -57,7 +57,7 @@ AppServices.Initialize();
 | `Escape` / `Cancel` | `HidePanel()` |
 | Click on the floating chip | nothing — the chip is a drag handle, not a panel toggle |
 | Double-click the floating chip | open the first enabled server's web console in the default browser (`OpenFirstServerWebConsole`) |
-| Right-click the floating chip | context menu: open the first server's web console / hide the chip / quit |
+| Right-click the floating chip | context menu: one entry per enabled server (each opens that server's web console) / hide the chip / quit |
 | X / `Close()` on a window | the window closes; the process stays in the tray (`OnExplicitShutdown`). `PreferencesWindow` clears its cached reference via its `Closed` handler. The panel has no close button (borderless) — it hides on deactivate/Esc. |
 | Tray menu → Quit | `Quit()` |
 
@@ -171,8 +171,9 @@ it is still a 60 px badge.
   saves the position; **a single click does nothing** — the chip no longer
   opens the panel. **A double left-click** (two clicks in the same spot within
   400 ms and 6 px) opens the web console of the first enabled server in the
-  default browser, through `AppServices.OpenFirstServerWebConsole()` — the
-  same target as the context-menu item. The double click is detected by hand
+  default browser, through `AppServices.OpenFirstServerWebConsole()`. The
+  context menu lists every server; the double-click keeps the shortcut to the
+  first one. The double click is detected by hand
   (timestamp + distance), **not** by the platform's double-click message: the
   chip captures the pointer while it is pressed, so the native message cannot
   be relied on. A drag resets the click pair. The chip `Border` sets a
@@ -183,14 +184,18 @@ it is still a 60 px badge.
   The app draws no cursor of its own — `Services/CursorFactory.cs` and the
   hand-drawn open hand were removed on purpose (the user asked for the system
   cursor). Do not reintroduce a drawn cursor asset.
-- Right-click opens a `ContextMenu` on the chip with three items: **open web
-  console** (the first *enabled* server's `ServerConfig.WebUiUri()`, opened
-  through `Services/UrlLauncher`), **hide the floating speed window**
+- Right-click opens a `ContextMenu` on the chip with one **top-level entry per
+  enabled server** — the server's display name, opening that server's own
+  `ServerConfig.WebUiUri()` through `Services/UrlLauncher` — followed by
+  **hide the floating speed window**
   (`Settings.SetShowFloatingSpeeds(false)` — persisted, so the chip stays
   hidden across restarts; the tray toggle brings it back) and **quit** (`Quit()`).
-  The menu is built in code-behind: the first item's header names the server
-  and is disabled when there is none, which XAML cannot express. A right-click
-  never reaches the click path — only the left button sets `_pressed`.
+  There is no *Open web UI* parent item: the entries are flat, built in
+  code-behind by `Services/WebConsoleMenu.Build()` because they follow the
+  configuration and the language. Do not nest them under a parent — `Click`
+  bubbles, so a parent with its own handler would fire on every child click
+  (`frontend/component-guidelines.md`). A right-click never reaches the click
+  path — only the left button sets `_pressed`.
 - `Place()` restores `FloatingPositionX/Y` when the point still lands on a
   screen's work area, otherwise docks to the primary work area's bottom-right
   (±12 px gap), then clamps. The position is written back once per drag.
@@ -268,8 +273,8 @@ untouched by it.
   hiding the header never hides the capability. The lock is checked before the
   drag starts, so a locked card cannot be moved.
 - **Gestures**: double-click (hand-rolled, like the chip) opens the first
-  enabled server's web console; right-click opens a menu built in code
-  (open web console / lock or unlock / hide / quit).
+  enabled server's web console; right-click opens a menu built in code with
+  one flat entry per enabled server, then lock or unlock / hide / quit.
 - The 1 s sample ticker is **shared** with the chip (`SyncTicker`): it runs
   while the chip is in graph mode **or** the widget is visible, and each sink
   decides whether it needs a sample.

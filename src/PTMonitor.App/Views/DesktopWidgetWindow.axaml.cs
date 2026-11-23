@@ -78,10 +78,8 @@ public partial class DesktopWidgetWindow : Window
 
     private bool _locked;
 
-    // The menu is built in code: the open-web-UI item carries a submenu with
-    // one entry per configured server and is disabled when there is none,
-    // which XAML cannot express.
-    private readonly MenuItem _openWebConsoleItem = new();
+    // The menu is built in code: the server entries follow the configuration
+    // and change with it, which XAML cannot express.
     private readonly MenuItem _lockItem = new();
     private readonly MenuItem _hideItem = new();
     private readonly MenuItem _quitItem = new();
@@ -117,17 +115,10 @@ public partial class DesktopWidgetWindow : Window
 
     private void BuildMenu()
     {
-        _openWebConsoleItem.Click += (_, _) => AppServices.Instance.OpenFirstServerWebConsole();
         _lockItem.Click += (_, _) => ToggleLock();
         _hideItem.Click += (_, _) => AppServices.Instance.HideDesktopWidget();
         _quitItem.Click += (_, _) => AppServices.Instance.Quit();
-        Card.ContextMenu = new ContextMenu
-        {
-            ItemsSource = new object[]
-            {
-                _openWebConsoleItem, _lockItem, _hideItem, new Separator(), _quitItem,
-            },
-        };
+        Card.ContextMenu = new ContextMenu();
     }
 
     protected override void OnOpened(EventArgs e)
@@ -473,15 +464,26 @@ public partial class DesktopWidgetWindow : Window
     }
 
     /// <summary>
-    /// Refreshes the menu headers. The web-UI submenu follows the
-    /// configuration, so adding or removing a server shows up without a
-    /// restart; the labels follow the language.
+    /// Rebuilds the whole item list: the server entries follow the
+    /// configuration, so adding, removing, renaming, enabling or disabling a
+    /// server shows up without a restart, and the labels follow the language.
+    /// The items are flat — a parent menu item would run its own click handler
+    /// on every child click.
     /// </summary>
     private void RefreshMenu()
     {
-        WebConsoleMenu.Fill(_openWebConsoleItem);
         _lockItem.Header = _locked ? L10n.S("Unlock position") : L10n.S("Lock position");
         _hideItem.Header = L10n.S("Hide desktop widget");
         _quitItem.Header = L10n.S("Quit PT Monitor");
+
+        var entries = WebConsoleMenu.Build();
+        var items = new List<object>(entries);
+        items.Add(_lockItem);
+        items.Add(_hideItem);
+        // The divider separates the server entries from the fixed items, so it
+        // is only there when a server entry exists.
+        if (entries.Count > 0) items.Add(new Separator());
+        items.Add(_quitItem);
+        Card.ContextMenu!.ItemsSource = items;
     }
 }

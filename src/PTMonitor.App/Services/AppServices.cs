@@ -439,7 +439,9 @@ public sealed class AppServices
 
     /// <summary>
     /// Opens the web console of the first enabled server in the default
-    /// browser. The URL is the one the model owns
+    /// browser — the double-click gesture on the chip and the desktop widget.
+    /// The context menus no longer route here: each lists one entry per server.
+    /// The URL is the one the model owns
     /// (<see cref="ServerConfig.WebUiUri"/>): qBittorrent serves it at the
     /// root, Transmission under /transmission/web/.
     /// </summary>

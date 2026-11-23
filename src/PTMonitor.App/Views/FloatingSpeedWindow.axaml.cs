@@ -10,8 +10,8 @@ namespace PTMonitor.App.Views;
 /// <summary>
 /// Optional always-on-top chip with the aggregate down/up rates. A drag moves
 /// the chip and persists the new position, a double left-click opens the web
-/// console in the default browser, a right-click opens a menu (web console /
-/// hide / quit). A single click does nothing.
+/// console in the default browser, a right-click opens a menu (one entry per
+/// enabled server / hide / quit). A single click does nothing.
 /// </summary>
 public partial class FloatingSpeedWindow : Window
 {
@@ -39,10 +39,8 @@ public partial class FloatingSpeedWindow : Window
     private ulong? _lastClickTime;
     private Point _lastClickPoint;
 
-    // The menu is built in code: the open-web-UI item carries a submenu with
-    // one entry per configured server and is disabled when there is none,
-    // which XAML cannot express.
-    private readonly MenuItem _openWebConsoleItem = new();
+    // The menu is built in code: the server entries follow the configuration
+    // and change with it, which XAML cannot express.
     private readonly MenuItem _hideItem = new();
     private readonly MenuItem _quitItem = new();
 
@@ -59,13 +57,9 @@ public partial class FloatingSpeedWindow : Window
 
     private void BuildMenu()
     {
-        _openWebConsoleItem.Click += (_, _) => AppServices.Instance.OpenFirstServerWebConsole();
         _hideItem.Click += (_, _) => AppServices.Instance.HideFloatingSpeedWindow();
         _quitItem.Click += (_, _) => AppServices.Instance.Quit();
-        Chip.ContextMenu = new ContextMenu
-        {
-            ItemsSource = new object[] { _openWebConsoleItem, _hideItem, new Separator(), _quitItem },
-        };
+        Chip.ContextMenu = new ContextMenu();
     }
 
     protected override void OnOpened(EventArgs e)
@@ -260,14 +254,24 @@ public partial class FloatingSpeedWindow : Window
     }
 
     /// <summary>
-    /// Refreshes the menu headers. The web-UI submenu follows the
-    /// configuration, so adding or removing a server shows up without a
-    /// restart; the labels follow the language.
+    /// Rebuilds the whole item list: the server entries follow the
+    /// configuration, so adding, removing, renaming, enabling or disabling a
+    /// server shows up without a restart, and the labels follow the language.
+    /// The items are flat — a parent menu item would run its own click handler
+    /// on every child click.
     /// </summary>
     private void RefreshMenu()
     {
-        WebConsoleMenu.Fill(_openWebConsoleItem);
         _hideItem.Header = L10n.S("Hide floating speed window");
         _quitItem.Header = L10n.S("Quit PT Monitor");
+
+        var entries = WebConsoleMenu.Build();
+        var items = new List<object>(entries);
+        items.Add(_hideItem);
+        // The divider separates the server entries from the fixed items, so it
+        // is only there when a server entry exists.
+        if (entries.Count > 0) items.Add(new Separator());
+        items.Add(_quitItem);
+        Chip.ContextMenu!.ItemsSource = items;
     }
 }

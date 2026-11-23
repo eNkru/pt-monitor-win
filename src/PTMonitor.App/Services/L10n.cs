@@ -40,7 +40,6 @@ public static class L10n
         ["Disabled"] = "已禁用",
         ["%lld more torrents"] = "还有 %lld 个种子",
         ["Open %@ web UI"] = "打开 %@ 的网页界面",
-        ["Open web UI"] = "打开网页界面",
         ["Unreachable"] = "无法连接",
         ["Sign-in failed"] = "登录失败",
         ["Temporarily banned"] = "被暂时封禁",

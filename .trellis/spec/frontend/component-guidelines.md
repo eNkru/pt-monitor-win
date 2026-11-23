@@ -108,9 +108,18 @@ express it, so the menu is built in code-behind and assigned to
 `Control.ContextMenu`. `FloatingSpeedWindow.BuildMenu` is the example.
 
 When two surfaces show the same dynamic menu, the builder is shared instead of
-copied: `Services/WebConsoleMenu.Fill` fills the *Open web UI* submenu for both
+copied: `Services/WebConsoleMenu.Build` returns the per-server entries for both
 the desktop widget and the floating chip, so a new server reaches both menus
 and their labels cannot drift.
+
+**A menu parent never carries an action.** `MenuItem.Click` is a *bubbling*
+routed event: a handler on a menu item also runs for clicks on its children.
+The menus used to nest one entry per server under an *Open web UI* parent that
+itself had a `Click` action, so clicking one server opened that server *and*
+the first enabled one. Give the action to the leaf item only and set
+`e.Handled = true`; when several entries share a shape, have the builder
+*return* them instead of accepting a container to fill — then no parent can
+carry a handler at all.
 
 ---
 

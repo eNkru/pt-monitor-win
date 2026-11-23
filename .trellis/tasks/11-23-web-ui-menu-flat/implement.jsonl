@@ -1,0 +1,3 @@
+{"file": ".trellis/spec/frontend/component-guidelines.md", "reason": "code-behind context menus, shared dynamic menu builder, e.Handled rule for nested handlers"}
+{"file": ".trellis/spec/frontend/lifecycle-and-tray.md", "reason": "chip and widget gesture/menu tables that must be updated"}
+{"file": ".trellis/spec/frontend/localization.md", "reason": "L10n key removal and ApplyLocalization checklist"}
