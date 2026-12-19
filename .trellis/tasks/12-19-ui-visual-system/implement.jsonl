@@ -1,3 +1,0 @@
-{"file": ".trellis/spec/frontend/index.md", "reason": "Avalonia UI layer boundaries and ownership"}
-{"file": ".trellis/spec/frontend/component-guidelines.md", "reason": "Shared styles, window conventions and accessibility"}
-{"file": ".trellis/spec/frontend/localization.md", "reason": "Bilingual UI string and live localization rules"}
