@@ -29,16 +29,16 @@
                                 <TextBlock Text="{Binding DisplayName}" FontWeight="Medium" />
                                 <TextBlock Text="{Binding Endpoint}" FontSize="11" Opacity="0.6" />
                             </StackPanel>
-                            <Button Grid.Column="2" Content="Edit" Click="OnEditServer"
+                            <Button Grid.Column="2" Classes="actionButton" Content="Edit" Click="OnEditServer"
                                     CommandParameter="{Binding}" />
-                            <Button Grid.Column="3" Content="Delete" Classes="danger" Click="OnDeleteServer"
+                            <Button Grid.Column="3" Classes="actionButton danger" Content="Delete" Click="OnDeleteServer"
                                     CommandParameter="{Binding}" />
                         </Grid>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
 
-            <Button Content="Add Server…" HorizontalAlignment="Left" Click="OnAddServer"
+            <Button Classes="actionButton accent" Content="Add Server…" HorizontalAlignment="Left" Click="OnAddServer"
                     x:Name="AddServerButton" />
 
             <Separator />
