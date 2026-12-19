@@ -7,24 +7,21 @@
         ShowActivated="False"
         Topmost="False"
         TransparencyLevelHint="Transparent"
-        Background="#80000000"
-        Width="250" Height="150"
+        Background="Transparent"
+        Width="300" Height="176"
         CanResize="False"
         WindowStartupLocation="Manual">
 
-    <!-- A soft mask, not a card: no border, square corners, and the mask
-         itself is translucent, so the wallpaper still shows through it (the
-         window is per-pixel alpha, so the 50 % black mask is composited over
-         the desktop). Every run carries a hard outline as well, so the text
-         stays readable on a bright wallpaper too.
-         Background="Transparent" on the Grid is a hit-test surface, not a
-         fill: without a non-null brush the empty parts of the window do not
-         receive pointer events, so only the glyphs would drag. -->
-    <Grid x:Name="Card" Background="Transparent" Margin="8"
+    <!-- A soft rounded panel gives the rate readout a predictable contrast
+         surface over varied wallpaper. The transparent Grid remains the full
+         pointer hit surface so blank areas can still drag the widget. -->
+    <Grid x:Name="Card" Background="Transparent" Margin="4"
           RowDefinitions="Auto,Auto,Auto,*,Auto"
           PointerPressed="OnPointerPressed"
           PointerMoved="OnPointerMoved"
           PointerReleased="OnPointerReleased">
+
+        <Border Grid.RowSpan="5" Classes="desktopWidgetSurface" CornerRadius="16" />
 
         <!-- Header: the product name and the lock control. It is invisible
              (row 0 keeps its height, so nothing moves) until the pointer is

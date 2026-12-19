@@ -96,6 +96,7 @@ public static class L10n
         ["%lld active"] = "%lld 个活动",
         ["%lld/%lld online"] = "%lld/%lld 在线",
         ["Double-click to open the web console"] = "双击打开网页控制台",
+        ["Drag to move · Right-click for options · Double-click for web UI"] = "拖动以移动 · 右键打开选项 · 双击打开网页界面",
         ["Floating display"] = "悬浮窗显示",
         ["Numbers"] = "数字",
         ["Graph"] = "速度图",

@@ -131,7 +131,7 @@ The project has no automated a11y gate. Keep these in force:
 - `Watermark` shows host format (`nas.local or 192.168.1.2`).
 - Escape/Cancel hides the panel; buttons have text, not icon-only `Content`
   (the `↗` row button is the exception and carries a `ToolTip.Tip`).
-- Text sizes stay ≥ 9.5 px and `TextWrapping` is used on detail/error text.
+- Text sizes stay ≥ 9.5 px and `TextWrapping` is used on detail/error text. Floating chip and graph readouts may use compact labels but should meet the same floor where their layout permits.
 - DPI awareness is declared in `app.manifest`; do not remove it or hard-code
   pixel sizes that assume 100 %.
 

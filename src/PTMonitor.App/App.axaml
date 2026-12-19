@@ -59,10 +59,8 @@
             <Setter Property="BoxShadow" Value="0 12 40 12 #66000000" />
         </Style>
 
-        <!-- Desktop widget: the text is drawn straight on the desktop (no
-             card, no plate, square corners), so every run carries a hard
-             outline — the same technique as the graph labels — and stays
-             readable on whatever wallpaper is behind it. -->
+        <!-- Desktop widget: rates stay crisp on the soft translucent panel;
+             outlines remain for the small header and graph readout only. -->
         <Style Selector="views|OutlinedText.widgetTitle">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -73,7 +71,7 @@
         </Style>
 
         <Style Selector="views|OutlinedText.widgetRate">
-            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontSize" Value="20" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Fill" Value="#F2F2F2" />
             <Setter Property="Outline" Value="#B3000000" />
@@ -88,7 +86,7 @@
         </Style>
 
         <Style Selector="views|OutlinedText.widgetSummary">
-            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontSize" Value="12" />
             <Setter Property="FontFamily" Value="Inter" />
             <Setter Property="Fill" Value="#D9FFFFFF" />
             <Setter Property="Outline" Value="#8C000000" />
@@ -99,7 +97,7 @@
              is outlined like the text and readable on a bright wallpaper. The
              colour is a decision and is set from code-behind. -->
         <Style Selector="views|OutlinedText.widgetDot">
-            <Setter Property="FontSize" Value="9" />
+            <Setter Property="FontSize" Value="11" />
             <Setter Property="Fill" Value="#B3FFFFFF" />
             <Setter Property="Outline" Value="#8C000000" />
             <Setter Property="OutlineThickness" Value="1" />
@@ -132,6 +130,14 @@
             <Setter Property="Background" Value="Transparent" />
         </Style>
 
+        <!-- Desktop widget's consistent, softly translucent rate surface. -->
+        <Style Selector="Border.desktopWidgetSurface">
+            <Setter Property="Background" Value="#D916181D" />
+            <Setter Property="BorderBrush" Value="#35FFFFFF" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BoxShadow" Value="0 8 24 4 #40000000" />
+        </Style>
+
         <!-- Floating speed chip: a little TV screen — a rounded rectangle with
              a bezel and a darker screen inside it. The window is per-pixel
              transparent so the corners outside the rounded shape are
@@ -150,7 +156,7 @@
         </Style>
 
         <Style Selector="TextBlock.floatingRate">
-            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="FontFamily" Value="Consolas,Inter,monospace" />
             <!-- The body is a fixed dark fill, so the text does not follow the
@@ -159,7 +165,7 @@
         </Style>
 
         <Style Selector="TextBlock.floatingArrow">
-            <Setter Property="FontSize" Value="8.5" />
+            <Setter Property="FontSize" Value="10" />
             <Setter Property="Foreground" Value="#F2F2F2" />
             <Setter Property="Opacity" Value="0.5" />
         </Style>
@@ -168,7 +174,7 @@
              readable on top of the rolling graph without an opaque plate
              hiding the graph behind them. -->
         <Style Selector="views|OutlinedText.graphRate">
-            <Setter Property="FontSize" Value="9" />
+            <Setter Property="FontSize" Value="10" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Fill" Value="#F2F2F2" />
             <Setter Property="Outline" Value="#E6000000" />
@@ -176,7 +182,7 @@
         </Style>
 
         <Style Selector="views|OutlinedText.graphArrow">
-            <Setter Property="FontSize" Value="8" />
+            <Setter Property="FontSize" Value="9.5" />
             <Setter Property="Fill" Value="#A6FFFFFF" />
             <Setter Property="Outline" Value="#B3000000" />
             <Setter Property="OutlineThickness" Value="1" />

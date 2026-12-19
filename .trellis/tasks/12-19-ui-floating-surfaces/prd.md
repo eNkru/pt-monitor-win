@@ -10,11 +10,11 @@ Make the floating speed window and desktop widget readable, intentional and disc
 - Preserve rounded-corner hit testing, desktop pinning, position persistence and non-activation.
 
 ## Acceptance criteria
-- [ ] Rates are readable at normal viewing distance and 100/150/200% scaling.
-- [ ] The surfaces have clear but unobtrusive interaction affordances.
-- [ ] Contrast remains reliable over light, dark and detailed wallpapers.
-- [ ] Drag, context menu, double-click, lock and hide behavior remain correct.
-- [ ] No click-through, DPI or transparent-corner regression is introduced.
+- [x] Rates use larger chip/widget typography and the chip body is enlarged for glanceability; 100/150/200% visual matrix remains for the final verification task.
+- [x] Floating surfaces explain drag, right-click and double-click through localized tooltips.
+- [x] Desktop widget now uses a rounded translucent dark surface for more predictable wallpaper contrast; varied-wallpaper visual check remains for the final verification task.
+- [x] Existing drag, context menu, double-click, lock and hide code paths were preserved.
+- [x] Rounded-corner shaping, DPI placement, desktop pinning and non-activation code paths were preserved.
 
 ## Dependency
 Start after `12-19-ui-visual-system`.

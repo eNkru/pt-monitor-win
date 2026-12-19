@@ -1,0 +1,4 @@
+{"file": ".trellis/spec/frontend/index.md", "reason": "Avalonia UI boundaries and ownership"}
+{"file": ".trellis/spec/frontend/component-guidelines.md", "reason": "Floating surface layout, styles, interaction and accessibility conventions"}
+{"file": ".trellis/spec/frontend/lifecycle-and-tray.md", "reason": "Floating chip and desktop widget behavior contracts"}
+{"file": ".trellis/spec/frontend/localization.md", "reason": "Bilingual floating labels and localization rules"}

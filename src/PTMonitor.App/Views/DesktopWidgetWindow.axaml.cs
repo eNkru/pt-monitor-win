@@ -30,8 +30,8 @@ public partial class DesktopWidgetWindow : Window
     private const ulong DoubleClickIntervalMs = 400;
     private const double DoubleClickRadius = 6;
     // The card's logical size; the window is fixed to it.
-    private const double CardWidth = 250;
-    private const double CardHeight = 150;
+    private const double CardWidth = 300;
+    private const double CardHeight = 176;
     // The header fades out this long after the pointer leaves, so merely
     // grazing the card does not flash it.
     private const int HeaderExitGraceMs = 250;
@@ -410,7 +410,7 @@ public partial class DesktopWidgetWindow : Window
     private void ApplyLocalization()
     {
         Title = L10n.S("Desktop widget");
-        ToolTip.SetTip(Card, L10n.S("Double-click to open the web console"));
+        ToolTip.SetTip(Card, L10n.S("Drag to move · Right-click for options · Double-click for web UI"));
         // The product name is intentionally not localized.
         TitleText.Text = "PT Monitor";
         // The dot colour follows the counters, so a language change cannot
