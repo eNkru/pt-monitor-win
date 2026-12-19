@@ -12,6 +12,21 @@
         <Style Selector="TextBlock.bodyText">
             <Setter Property="FontSize" Value="12" />
         </Style>
+        <Style Selector="TextBlock.panelMeta">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="#B8C0CC" />
+        </Style>
+        <Style Selector="TextBlock.panelSectionTitle">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#D8DEE9" />
+        </Style>
+        <Style Selector="StackPanel.torrentRow">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="StackPanel.torrentRow:pointerover">
+            <Setter Property="Background" Value="#12FFFFFF" />
+        </Style>
         <Style Selector="TextBlock.secondaryText">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="Opacity" Value="0.72" />
@@ -203,6 +218,11 @@
         </Style>
         <Style Selector="RadioButton.segment:checked">
             <Setter Property="Background" Value="#2678787F" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="RadioButton.segment:focus-visible /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="#8AB4F8" />
+            <Setter Property="BorderThickness" Value="2" />
         </Style>
 
         <!-- Torrent progress bar -->
@@ -223,6 +243,10 @@
         </Style>
         <Style Selector="Button.link:pointerover">
             <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Button.link:focus-visible /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="#8AB4F8" />
+            <Setter Property="BorderThickness" Value="2" />
         </Style>
 
         <!-- Footer action rows -->

@@ -19,10 +19,10 @@
                 <Grid ColumnDefinitions="*,Auto" Grid.Row="0">
                     <StackPanel Grid.Column="0" Spacing="1">
                         <TextBlock Text="PT Monitor" FontSize="15" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding HeaderFreshness}" FontSize="11" Opacity="0.6" FontWeight="SemiBold" />
+                        <TextBlock Classes="panelMeta" Text="{Binding HeaderFreshness}" FontWeight="SemiBold" />
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Text="{Binding HeaderServerCount}" FontSize="11"
-                               Opacity="0.6" FontWeight="SemiBold" VerticalAlignment="Top" />
+                    <TextBlock Grid.Column="1" Classes="panelMeta" Text="{Binding HeaderServerCount}"
+                               FontWeight="SemiBold" VerticalAlignment="Top" />
                 </Grid>
 
                 <Rectangle Grid.Row="1" Height="1" Opacity="0.1" Fill="White" Classes="hairline" Margin="0,10,0,0" />
@@ -73,7 +73,7 @@
                                         <TextBlock Text="{Binding Title}" Classes="sectionHeader" />
                                         <TextBlock Text="{Binding SpeedText}" Classes="sectionSpeed"
                                                    IsVisible="{Binding SpeedText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                        <TextBlock Text="{Binding HoistedSite}" FontSize="10" Opacity="0.55"
+                                        <TextBlock Text="{Binding HoistedSite}" Classes="panelMeta"
                                                    IsVisible="{Binding HoistedSite, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                     </StackPanel>
 
@@ -92,7 +92,7 @@
                                     <ItemsControl ItemsSource="{Binding Rows}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="vm:TorrentRowViewModel">
-                                                <StackPanel Spacing="4" Margin="0,0,0,7"
+                                                <StackPanel Classes="torrentRow" Spacing="4" Margin="0,0,0,7"
                                                             PointerPressed="OnRowPointerPressed">
                                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
                                                         <Ellipse Grid.Column="0" Width="7" Height="7"
@@ -102,6 +102,7 @@
                                                                    MaxLines="2" TextTrimming="CharacterEllipsis" />
                                                         <Button Grid.Column="2" Classes="link" Click="OnOpenWebUi"
                                                                 ToolTip.Tip="{Binding WebUiToolTip}"
+                                                                AutomationProperties.Name="{Binding WebUiToolTip}"
                                                                 CommandParameter="{Binding}"
                                                                 Content="↗" FontSize="11" VerticalAlignment="Center" />
                                                     </Grid>
@@ -112,8 +113,8 @@
                                                                    Opacity="0.6" VerticalAlignment="Center" />
                                                     </Grid>
                                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                                        <TextBlock Grid.Column="0" Text="{Binding InfoText}" FontSize="10.5"
-                                                                   Opacity="0.6" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Grid.Column="0" Text="{Binding InfoText}" Classes="panelMeta"
+                                                                   TextTrimming="CharacterEllipsis" />
                                                         <TextBlock Grid.Column="1" Text="{Binding SiteText}" FontSize="10"
                                                                    Opacity="0.55"
                                                                    IsVisible="{Binding SiteText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
