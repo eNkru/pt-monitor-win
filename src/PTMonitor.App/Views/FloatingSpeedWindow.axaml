@@ -26,7 +26,7 @@
          (see Services/WindowShape) can clip the corners without touching the
          antialiased edge of the body. -->
     <Border x:Name="Chip" Classes="floatingChip"
-            Width="68" Height="52" Margin="2"
+            Width="96" Height="68" Margin="2"
             CornerRadius="12"
             ClipToBounds="True"
             PointerPressed="OnPointerPressed"
@@ -42,7 +42,7 @@
             <Grid IsHitTestVisible="False">
                 <!-- Numbers mode: the two rates stacked in the middle of the
                      screen, the way the old chip showed them. -->
-                <StackPanel x:Name="NumbersView" Spacing="2"
+                <StackPanel x:Name="NumbersView" Spacing="4"
                             HorizontalAlignment="Center" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="4"
                                 HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -50,7 +50,7 @@
                         <TextBlock x:Name="DownText" Classes="floatingRate" VerticalAlignment="Center" />
                     </StackPanel>
 
-                    <Rectangle Height="1" Width="26" Opacity="0.15" Fill="White"
+                    <Rectangle Height="1" Width="36" Opacity="0.2" Fill="White"
                                HorizontalAlignment="Center" />
 
                     <StackPanel Orientation="Horizontal" Spacing="4"

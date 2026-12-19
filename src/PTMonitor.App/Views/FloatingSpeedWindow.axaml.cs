@@ -26,8 +26,8 @@ public partial class FloatingSpeedWindow : Window
     // The body's size and corner radius, and the window it lives in: the 2 px
     // ring gives the Win32 window region room to clip the corners without
     // touching the antialiased edge of the body (see WindowShape).
-    private const double ChipWidth = 68;
-    private const double ChipHeight = 52;
+    private const double ChipWidth = 96;
+    private const double ChipHeight = 68;
     private const double ChipCornerRadius = 12;
     private const double WindowMargin = 2;
 
@@ -243,7 +243,7 @@ public partial class FloatingSpeedWindow : Window
     private void ApplyLocalization()
     {
         Title = L10n.S("PT Monitor speeds");
-        ToolTip.SetTip(Chip, L10n.S("Double-click to open the web console"));
+        ToolTip.SetTip(Chip, L10n.S("Drag to move · Right-click for options · Double-click for web UI"));
         // Glyphs, not words — taken from the formatter so they cannot drift
         // from the panel's arrows.
         DownArrow.Text = ByteRateFormatter.DownArrow;

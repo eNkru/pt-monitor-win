@@ -133,7 +133,7 @@ out over a busy desktop — but the window paints nothing
 four corners outside the rounded screen are see-through instead of showing a
 square window background. A per-pixel alpha window costs an alpha composition layer
 every frame; that is accepted here because the round shape *is* the design, and
-it is still a 60 px badge.
+it remains a compact badge (96 × 68 px body).
 
 - **Shape**: a little TV screen — a `Border` with a generous `CornerRadius`
   (rounded, **not** a circle) and a darker inner `Border` as the screen inside
@@ -220,7 +220,7 @@ untouched by it.
   Aggregate only: the widget does not need the torrent list, so
   `MonitorStore.ListDemand` stays driven by the panel alone.
 - **The header is hover-only.** Row 0 holds the product name and the lock
-  control, keeps its **height at all times** (the card is 250 × 150 and the
+  control, keeps its **height at all times** (the card is 300 × 176 and the
   placement math assumes it), and only its `Opacity` moves: a `DoubleTransition`
   (160 ms, `CubicEaseOut`) fades it in on `Card.PointerEntered` and out 250 ms
   after `Card.PointerExited`. A `Transition` animates from the *current* value,
@@ -237,14 +237,12 @@ untouched by it.
     then `ClearValue(Animatable.TransitionsProperty)`), so a re-shown card never
     opens with a visible header. `Avalonia.Animation` is what supplies
     `Animatable`.
-- **There is no card, but there is a mask.** The window is per-pixel alpha
-  (`TransparencyLevelHint="Transparent"`) with a **50 % black background**
-  (`#80000000`): the wallpaper still shows through, the way a Nexus glass
-  plate does, but the text has a dark bed to sit on. There is no border and no
-  rounded corner. Every run is additionally drawn with `Views/OutlinedText`,
-  which puts a hard outline around the glyphs — so the text stays readable on
-  a bright wallpaper where the mask alone is not enough (the same technique as
-  the chip's graph labels).
+- **Surface:** a softly rounded, translucent dark panel with a subtle border
+  and shadow gives the rates predictable contrast over varied wallpapers while
+  still showing the desktop through it. The window remains per-pixel alpha
+  (`TransparencyLevelHint="Transparent"`); the content Grid keeps a transparent
+  hit-test surface so blank areas still drag. Rate text uses larger glyphs;
+  outlined text remains for small header and graph labels.
 - **Desktop layer** (`Services/DesktopLayer.cs`): the card is **pinned in the
   z-order directly above the desktop** — `SetWindowPos(hwnd, host, …)` with
   the shell's `Progman` (or the `WorkerW` that owns the icons) as the window to

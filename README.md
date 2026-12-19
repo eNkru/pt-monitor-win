@@ -265,16 +265,16 @@ self-built artifact can be compared line by line with a released one.
 
 ### Floating speed chip
 
-A 68×52 **opaque little TV screen** that stays on top of other windows: a
+A 96×68 **opaque little TV screen** that stays on top of other windows: a
 rounded rectangle with a bezel and a darker screen inside it. It shows the same
 aggregate rates as the panel and `—` when no server is online.
 
 - **Two display modes**, chosen in Preferences:
-  - **Numbers** — `↓ 1.2M` over `↑ 340K`, centred in the circle.
+  - **Numbers** — `↓ 1.2M` over `↑ 340K`, centred in the screen.
   - **Graph** — a rolling one-minute plot: download in green, upload in orange,
     both overlaid on one axes and scaled to the peak of the visible window.
-    The plot is cut by the circle, so it reads as a circular gauge, and the
-    current `↓` / `↑` rates are pinned to the top centre, drawn on top of the
+    The plot is clipped to the rounded screen, and the current `↓` / `↑` rates
+    are pinned to the top-left corner, drawn on top of the
     plot with a dark outline around the glyphs, so the numbers stay visible
     without switching modes and the graph shows through behind them.
 - **Drag** — moves the chip; the position is saved and restored on the next
@@ -283,6 +283,7 @@ aggregate rates as the panel and `—` when no server is online.
 - **Double-click** — opens the web console of the first enabled server in the
   default browser (`http://host:port/` for qBittorrent,
   `http://host:port/transmission/web/` for Transmission).
+- **Tooltip** — explains drag, right-click and double-click gestures.
 - **Right-click** — opens a small menu:
   - **One entry per enabled server** (`QB`, `TR`, …), in the order they appear
     in Preferences; each opens that server's own web console in the default
@@ -296,7 +297,8 @@ aggregate rates as the panel and `—` when no server is online.
   Preferences checkbox. Off by default.
 
 The body is deliberately **opaque** — a translucent chip would wash the rates
-out over a busy desktop — and shadow-free. Only the corners *outside* the
+out over a busy desktop — and shadow-free. Its size is 96×68 so the rates stay
+legible at a glance; the tooltip also summarizes its gestures. Only the corners *outside* the
 rounded screen are transparent: the window itself paints nothing (per-pixel
 alpha), so the desktop shows through around the screen instead of a square
 window background. The window is clipped to the rounded shape by a Win32
@@ -306,14 +308,13 @@ to a rectangle.
 
 ### Desktop widget
 
-A 250×150 **translucent** readout that lives on the **desktop**, not above your
+A 300×176 **translucent** readout that lives on the **desktop**, not above your
 windows: every application window covers it, **Win+D** does not hide it, and
 clicking it never takes the focus away from the app you are working in.
 
-There is no card: no border, square corners. A soft **mask** (50 % black, per
-pixel alpha) sits behind the content — the wallpaper still shows through it,
-the way a Nexus glass plate does — and every run carries a hard outline as
-well, so the text stays readable on a bright wallpaper too.
+A rounded dark glass-like surface with a subtle border and shadow gives the
+rates consistent contrast over varied wallpapers, while remaining translucent
+so the desktop still shows through.
 
 - **Content** — the aggregate `↓` and `↑` rates, the rolling one-minute graph
   (the same control as the chip), and a status line: a dot plus one number
@@ -929,7 +930,7 @@ Exact values, so you do not have to read the source:
 | Visible torrent rows per server | 100 (rest → "+ N more torrents") |
 | Panel width | 400 px; height content-driven, list capped at 420 px |
 | Panel position | bottom-right of the primary screen's work area |
-| Desktop widget size | 250 × 150 px, fixed, translucent mask |
+| Desktop widget size | 300 × 176 px, fixed, translucent rounded surface |
 | Desktop widget position | saved position, else bottom-right of the primary screen's work area |
 | Default ports | qBittorrent 8080, Transmission 9091 |
 | HTTP timeouts | 15 s per request |
