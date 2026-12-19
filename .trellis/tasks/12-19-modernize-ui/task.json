@@ -1,0 +1,32 @@
+{
+  "id": "modernize-ui",
+  "name": "modernize-ui",
+  "title": "Modernize PT Monitor UI",
+  "description": "Implement the prioritized UI/UX improvements from the completed all-window review, one independently verifiable surface at a time.",
+  "status": "planning",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "--help",
+  "assignee": "--help",
+  "createdAt": "2026-12-19",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "main",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "12-19-ui-visual-system",
+    "12-19-ui-main-panel",
+    "12-19-ui-floating-surfaces",
+    "12-19-ui-preferences-editor",
+    "12-19-ui-verification"
+  ],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}

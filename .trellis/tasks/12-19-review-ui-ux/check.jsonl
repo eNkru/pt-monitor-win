@@ -1,0 +1,2 @@
+{"file": ".trellis/spec/frontend/quality-guidelines.md", "reason": "Review UI quality and manual verification standards"}
+{"file": ".trellis/spec/frontend/component-guidelines.md", "reason": "Check XAML, styling and accessibility against project conventions"}
