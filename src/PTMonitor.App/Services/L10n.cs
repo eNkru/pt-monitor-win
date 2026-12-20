@@ -54,6 +54,12 @@ public static class L10n
         ["Disabled HTTPS because the host starts with http://."] = "主机以 http:// 开头，已禁用 HTTPS。",
         ["PT Monitor Preferences"] = "PT Monitor 偏好设置",
         ["Servers"] = "服务器",
+        ["Updates"] = "更新",
+        ["Displays"] = "显示",
+        ["Panel"] = "面板",
+        ["General"] = "通用",
+        ["Connection"] = "连接",
+        ["Credentials"] = "凭据",
         ["No servers configured. Add a qBittorrent or Transmission server to start monitoring."] =
             "尚未配置服务器。添加一个 qBittorrent 或 Transmission 服务器以开始监控。",
         ["Add Server…"] = "添加服务器…",

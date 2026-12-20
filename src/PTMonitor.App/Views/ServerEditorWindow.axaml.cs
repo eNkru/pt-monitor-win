@@ -43,6 +43,8 @@ public partial class ServerEditorWindow : Window
         HeaderLabel.Text = _existing is null ? L10n.S("Add Server") : L10n.S("Edit Server");
         Title = HeaderLabel.Text;
         TypeLabel.Text = L10n.S("Type");
+        ConnectionLabel.Text = L10n.S("Connection");
+        CredentialsLabel.Text = L10n.S("Credentials");
         NameLabel.Text = L10n.S("Name");
         HostLabel.Text = L10n.S("Host");
         PortLabel.Text = L10n.S("Port");

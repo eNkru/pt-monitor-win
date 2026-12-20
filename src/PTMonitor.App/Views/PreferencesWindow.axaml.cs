@@ -42,6 +42,10 @@ public partial class PreferencesWindow : Window
         {
             Title = L10n.S("PT Monitor Preferences");
             ServersLabel.Text = L10n.S("Servers");
+            UpdatesLabel.Text = L10n.S("Updates");
+            DisplaysLabel.Text = L10n.S("Displays");
+            PanelSectionLabel.Text = L10n.S("Panel");
+            GeneralLabel.Text = L10n.S("General");
             EmptyHelp.Text = L10n.S("No servers configured. Add a qBittorrent or Transmission server to start monitoring.");
             AddServerButton.Content = L10n.S("Add Server…");
             ShowSpeedsToggle.Content = L10n.S("Show speeds in the tray tooltip");
