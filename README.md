@@ -351,6 +351,10 @@ never lost, and the pin is retried on the next sample.
 
 ### Preferences
 
+The window is resizable and groups settings into **Servers**, **Updates**,
+**Displays**, **Panel** and **General**; long content scrolls instead of
+squeezing controls.
+
 | Setting | Notes |
 |---|---|
 | **Servers** list | Enable/disable, Edit, Delete per row |
@@ -364,6 +368,9 @@ never lost, and the pin is retried on the next sample.
 | **Language** | Follow System / English / 简体中文 — applies immediately |
 
 ### Server editor
+
+The editor groups fields into **Connection** and **Credentials**, is resizable,
+and scrolls when a validation or security notice grows.
 
 | Field | Notes |
 |---|---|

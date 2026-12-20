@@ -3,80 +3,110 @@
         xmlns:v="using:PTMonitor.App.Views"
         x:Class="PTMonitor.App.Views.PreferencesWindow"
         Title="PT Monitor Preferences"
-        Width="560" Height="500"
-        CanResize="False"
+        Width="600" Height="560"
+        MinWidth="480" MinHeight="380"
+        CanResize="True"
         WindowStartupLocation="CenterScreen">
 
     <ScrollViewer>
-        <StackPanel Margin="16" Spacing="12">
-            <TextBlock Text="Servers" FontWeight="SemiBold" x:Name="ServersLabel" />
+        <StackPanel Margin="20" Spacing="18">
 
-            <TextBlock x:Name="EmptyHelp" Opacity="0.6" TextWrapping="Wrap"
-                       Text="No servers configured. Add a qBittorrent or Transmission server to start monitoring." />
-
-            <Border x:Name="SecretsWarning" IsVisible="False" Background="#FFF4E5"
-                    BorderBrush="#E0A030" BorderThickness="1" CornerRadius="4" Padding="10,8">
-                <TextBlock x:Name="SecretsWarningText" TextWrapping="Wrap" Foreground="#7A4E00" />
-            </Border>
-
-            <ListBox x:Name="ServerList" MinHeight="140" MaxHeight="220">
-                <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="v:ServerRowItem">
-                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="0,4" ColumnSpacing="10">
-                            <CheckBox Grid.Column="0" IsChecked="{Binding IsEnabled}" CommandParameter="{Binding}"
-                                      Click="OnToggleServer" ToolTip.Tip="Enable or disable this server" />
-                            <StackPanel Grid.Column="1" Spacing="1">
-                                <TextBlock Text="{Binding DisplayName}" FontWeight="Medium" />
-                                <TextBlock Text="{Binding Endpoint}" FontSize="11" Opacity="0.6" />
-                            </StackPanel>
-                            <Button Grid.Column="2" Classes="actionButton" Content="Edit" Click="OnEditServer"
-                                    CommandParameter="{Binding}" />
-                            <Button Grid.Column="3" Classes="actionButton danger" Content="Delete" Click="OnDeleteServer"
-                                    CommandParameter="{Binding}" />
-                        </Grid>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-
-            <Button Classes="actionButton accent" Content="Add Server…" HorizontalAlignment="Left" Click="OnAddServer"
-                    x:Name="AddServerButton" />
-
-            <Separator />
-
+            <!-- Servers -->
             <StackPanel Spacing="8">
-                <TextBlock x:Name="PollLabel" />
-                <NumericUpDown x:Name="PollInterval" Minimum="1" Maximum="60" Increment="1"
-                               ValueChanged="OnPollIntervalChanged" Width="140" HorizontalAlignment="Left" />
+                <TextBlock Classes="prefSection" Text="Servers" x:Name="ServersLabel" />
+
+                <TextBlock Classes="prefHint" x:Name="EmptyHelp"
+                           Text="No servers configured. Add a qBittorrent or Transmission server to start monitoring." />
+
+                <Border x:Name="SecretsWarning" IsVisible="False" Background="#FFF4E5"
+                        BorderBrush="#E0A030" BorderThickness="1" CornerRadius="4" Padding="10,8">
+                    <TextBlock x:Name="SecretsWarningText" TextWrapping="Wrap" Foreground="#7A4E00" />
+                </Border>
+
+                <ListBox x:Name="ServerList" MinHeight="120" MaxHeight="240">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="v:ServerRowItem">
+                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4" ColumnSpacing="10">
+                                <CheckBox Grid.Column="0" IsChecked="{Binding IsEnabled}" CommandParameter="{Binding}"
+                                          Click="OnToggleServer" ToolTip.Tip="Enable or disable this server" />
+                                <StackPanel Grid.Column="1" Spacing="1">
+                                    <TextBlock Text="{Binding DisplayName}" FontWeight="Medium"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Endpoint}" Classes="prefHint" FontSize="11"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip.Tip="{Binding Endpoint}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                                    <Button Classes="actionButton" Content="Edit" Click="OnEditServer"
+                                            CommandParameter="{Binding}" />
+                                    <Button Classes="actionButton danger" Content="Delete" Click="OnDeleteServer"
+                                            CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <Button Classes="actionButton accent" Content="Add Server…" HorizontalAlignment="Left"
+                        Click="OnAddServer" x:Name="AddServerButton" />
             </StackPanel>
 
-            <CheckBox x:Name="ShowSpeedsToggle" Click="OnShowSpeedsToggled" />
-            <CheckBox x:Name="FloatingSpeedsToggle" Click="OnFloatingSpeedsToggled" />
-            <CheckBox x:Name="DesktopWidgetToggle" Click="OnDesktopWidgetToggled" />
+            <Separator />
 
-            <StackPanel Spacing="4">
-                <TextBlock x:Name="FloatingDisplayLabel" />
-                <StackPanel Orientation="Horizontal" Spacing="4">
-                    <RadioButton x:Name="FloatingNumbers" Classes="prefSegment" Click="OnFloatingDisplayClicked" />
-                    <RadioButton x:Name="FloatingGraph" Classes="prefSegment" Click="OnFloatingDisplayClicked" />
-                </StackPanel>
-            </StackPanel>
-
-            <StackPanel Spacing="4">
-                <TextBlock x:Name="ListModeLabel" />
-                <StackPanel Orientation="Horizontal" Spacing="4">
-                    <RadioButton x:Name="ModeAll" Classes="prefSegment" Click="OnListModeClicked" />
-                    <RadioButton x:Name="ModeDown" Classes="prefSegment" Click="OnListModeClicked" />
-                    <RadioButton x:Name="ModeUp" Classes="prefSegment" Click="OnListModeClicked" />
-                    <RadioButton x:Name="ModeActive" Classes="prefSegment" Click="OnListModeClicked" />
+            <!-- Updates -->
+            <StackPanel Spacing="8">
+                <TextBlock Classes="prefSection" Text="Updates" x:Name="UpdatesLabel" />
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="prefHint" x:Name="PollLabel" />
+                    <NumericUpDown x:Name="PollInterval" Minimum="1" Maximum="60" Increment="1"
+                                   ValueChanged="OnPollIntervalChanged" Width="140" HorizontalAlignment="Left" />
                 </StackPanel>
             </StackPanel>
 
             <Separator />
 
-            <StackPanel Spacing="4">
-                <TextBlock x:Name="LanguageLabel" />
-                <ComboBox x:Name="LanguagePicker" Width="220" HorizontalAlignment="Left"
-                          SelectionChanged="OnLanguageChanged" />
+            <!-- Displays -->
+            <StackPanel Spacing="8">
+                <TextBlock Classes="prefSection" Text="Displays" x:Name="DisplaysLabel" />
+                <CheckBox x:Name="ShowSpeedsToggle" Click="OnShowSpeedsToggled" />
+                <CheckBox x:Name="FloatingSpeedsToggle" Click="OnFloatingSpeedsToggled" />
+                <CheckBox x:Name="DesktopWidgetToggle" Click="OnDesktopWidgetToggled" />
+
+                <StackPanel Spacing="4" Margin="0,4,0,0">
+                    <TextBlock x:Name="FloatingDisplayLabel" />
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <RadioButton x:Name="FloatingNumbers" Classes="prefSegment" Click="OnFloatingDisplayClicked" />
+                        <RadioButton x:Name="FloatingGraph" Classes="prefSegment" Click="OnFloatingDisplayClicked" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+
+            <Separator />
+
+            <!-- Panel -->
+            <StackPanel Spacing="8">
+                <TextBlock Classes="prefSection" Text="Panel" x:Name="PanelSectionLabel" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="ListModeLabel" />
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <RadioButton x:Name="ModeAll" Classes="prefSegment" Click="OnListModeClicked" />
+                        <RadioButton x:Name="ModeDown" Classes="prefSegment" Click="OnListModeClicked" />
+                        <RadioButton x:Name="ModeUp" Classes="prefSegment" Click="OnListModeClicked" />
+                        <RadioButton x:Name="ModeActive" Classes="prefSegment" Click="OnListModeClicked" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+
+            <Separator />
+
+            <!-- General -->
+            <StackPanel Spacing="8">
+                <TextBlock Classes="prefSection" Text="General" x:Name="GeneralLabel" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="LanguageLabel" />
+                    <ComboBox x:Name="LanguagePicker" Width="220" HorizontalAlignment="Left"
+                              SelectionChanged="OnLanguageChanged" />
+                </StackPanel>
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

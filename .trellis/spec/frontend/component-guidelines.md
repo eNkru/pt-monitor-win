@@ -77,7 +77,11 @@ Existing classes: `card`, `floatingChip`, `statLabel`, `statValue`, `floatingRat
   a rectangle again, never broken. The region is drawn one pixel **larger**
   than the body: a region's edge is aliased and must not cut the body's
   antialiased edge.
-- Dialogs: `CanResize="False"`, `CenterOwner`/`CenterScreen`, fixed `Width`.
+- Dialogs: resizable with a `MinWidth` and a sensible `MaxHeight`; content
+  wraps in a `ScrollViewer` so long notices never push the action row off a
+  small work area. Sections are separated with `TextBlock` headers (`Classes="prefSection"`) and
+  optional hint text (`Classes="prefHint"`). Buttons use `Classes="actionButton"`
+  (primary action also `accent`).
 - Root content is a `StackPanel`/`Grid` with `Margin="16"` in dialogs; the panel
   uses the `card` border with `CornerRadius="14"` and `Padding="14"`.
 - Lists are `ItemsControl` (panel) or `ListBox` (preferences). Capped heights:

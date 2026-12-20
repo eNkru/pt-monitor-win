@@ -11,11 +11,11 @@ Make configuration windows easier to scan, resize, operate and understand for re
 - Preserve save/test/cancel semantics and DPAPI-backed credential handling.
 
 ## Acceptance criteria
-- [ ] Settings are grouped with clear labels and explanations.
-- [ ] Long localized text, long hostnames and multiple rows do not cause avoidable clipping.
-- [ ] Keyboard tab order, focus states and primary/secondary actions are clear.
-- [ ] Test, validation, save and cancel behavior is unchanged.
-- [ ] Layout works at 100/150/200% scaling and on a smaller work area.
+- [x] Settings are grouped with clear section labels (Servers, Updates, Displays, Panel, General; editor Connection and Credentials).
+- [x] Windows are resizable with minimum sizes; content scrolls, endpoint/name fields trim instead of taking unbounded width, and endpoint tooltip exposes the full value.
+- [x] Primary actions remain text-labelled and existing tab order follows the updated visual order.
+- [x] Test, validation, save and cancel handlers/semantics are unchanged.
+- [ ] Actual layout, keyboard focus visibility and long-text behavior confirmed in English/Chinese at 100/150/200% scaling and on a smaller work area — deferred to `12-19-ui-verification`.
 
 ## Dependency
-Start after `12-19-ui-visual-system`.
+Start after `12-19-ui-visual-system`. Final rendered UI matrix is completed by `12-19-ui-verification`.
