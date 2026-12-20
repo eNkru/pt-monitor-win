@@ -1,0 +1,4 @@
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend review scope and UI ownership"}
+{"file": ".trellis/spec/frontend/component-guidelines.md", "reason": "Accessibility, sizing, text and window conventions to verify"}
+{"file": ".trellis/spec/frontend/localization.md", "reason": "English and Simplified Chinese verification rules"}
+{"file": ".trellis/spec/frontend/lifecycle-and-tray.md", "reason": "Window lifecycle and floating UI behavior contracts"}

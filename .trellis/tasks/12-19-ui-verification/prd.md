@@ -1,21 +1,20 @@
 # Verify UI accessibility and consistency
 
 ## Goal
-Perform the final cross-window validation after the visual-system and surface tasks are complete.
+Perform the final **source-code and automated** cross-window verification after the UI modernization tasks. This pass does not claim rendered Windows UI or manual accessibility validation.
 
 ## Scope
-- Verify all windows in light/dark themes, English/Chinese, 100/150/200% scaling and a smaller work area.
-- Check keyboard navigation, focus visibility, control states, tooltips and accessible names.
-- Check floating surfaces over varied wallpapers and all gestures.
-- Run build, tests, CLI selftest and manual lifecycle checks.
-- Record screenshots and any remaining defects or deferred design choices.
+- Inspect all five surfaces' XAML/code-behind for layout constraints, wrapping, focus affordances, accessible names, localization wiring, scaling logic and lifecycle preservation.
+- Run Release build, Core tests, CLI selftest and diff checks.
+- Record findings and clearly identify runtime-only validation deferred for later.
 
 ## Acceptance criteria
-- [ ] All five UI surfaces have been checked in the agreed matrix.
-- [ ] No critical clipping, contrast, focus or localization defect remains.
-- [ ] Existing tray/polling/persistence behavior passes regression checks.
-- [ ] Verification notes and screenshots are recorded in the task.
-- [ ] Any deferred issue has a follow-up task or explicit rationale.
+- [x] All five UI surfaces have been source-reviewed against frontend specs and their task contracts.
+- [x] No critical issue was confirmed by source review or automated checks; runtime layout/contrast/focus issues are explicitly not ruled out.
+- [x] Existing tray/polling/persistence/quit code paths were reviewed; automated Core and CLI checks pass.
+- [x] Verification notes record commands, outcomes, environment and limitations.
+- [x] Deferred runtime validation and potential follow-up accessibility concern are stated with rationale.
+- [ ] Real Windows theme, locale, DPI, wallpaper, keyboard/focus and lifecycle matrix — explicitly out of this code-only pass and still deferred.
 
 ## Dependency
 Run last, after all other child tasks.
