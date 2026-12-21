@@ -98,17 +98,21 @@ Classes in use: surfaces `paperWindow`, `paperCard`, `paperInset`, `segTrack`,
   (`CornerRadius="22"`). Torrent cards are focusable (`Focusable="True"`,
   `KeyDown` handles Enter/Space) with `Border.torrentCard`.
 - Floating chip: `Topmost="True"`, `ShowActivated="False"`, `CanResize="False"`,
-  `SizeToContent="WidthAndHeight"`, `Background="Transparent"` +
-  `TransparencyLevelHint="Transparent"`, `TransparencyBackgroundFallback`
-  `#FF0A0A0B`. Body is `Border.islandChip` inside a 2 px margin; its
-  `Width`/`Height`/`CornerRadius` are driven by the spring animator in
+  `Background="Transparent"` + `TransparencyLevelHint="Transparent"`,
+  `TransparencyBackgroundFallback` `#FF0A0A0B`. The window is a **fixed
+  transparent envelope** sized for the largest capsule state
+  (`max(rest, hover, graph)` + 2 px margin), positioned by the rest-capsule
+  anchor; it does not move or resize during animation. Inside it,
+  `Border.islandChip` is horizontally centred and top-anchored (margin 2) and
+  its `Width`/`Height`/`CornerRadius` are driven by the spring animator in
   code-behind: Numbers and hover sizes are measured from the content (rate rows
   measured with the widest rate form so value updates never resize; hover
-  breakdown measured once on enter, width clamped to 360), Graph is a fixed
-  340×138 rounded card. The Win32 region is re-applied every animation frame from the
-  animator's live body size and radius, and on `ScalingChanged` (see
-  `Services/WindowShape`). The body stays opaque; only the corners outside the
-  shape are transparent.
+  breakdown measured with `HoverPanel` briefly shown in the same synchronous
+  measure, width clamped to 360), Graph is a fixed 340×138 rounded card. The
+  Win32 region (`Services/WindowShape`) is set to the exact island shape when
+  settled and **cleared while the spring runs** (so overshoot is never clipped),
+  then re-applied on settle and on `ScalingChanged`. The body stays opaque;
+  only the area outside the shape is transparent.
 - Desktop widget: fixed 304×152 window (300×148 `Border.islandCard` radius 30
   inside a 2 px margin), same transparent-window rules.
 - Dialogs (Preferences, Server editor): **borderless paper shells** —

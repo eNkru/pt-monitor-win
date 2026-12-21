@@ -126,7 +126,8 @@ leaked timer keeps the panel alive and updates a header nobody sees.
 
 `FloatingSpeedWindow` is the optional always-on-top **island capsule**
 (`Topmost`, `ShowActivated=False`, `SystemDecorations=None`,
-`ShowInTaskbar=False`, `SizeToContent`), created and cached by `AppServices`.
+`ShowInTaskbar=False`, fixed envelope size set from code), created and cached
+by `AppServices`.
 The body is **opaque** black (`IslandBg` `#0A0A0B`) — a translucent chip would
 wash the rates out over a busy desktop — but the window paints nothing
 (`Background="Transparent"` + `TransparencyLevelHint="Transparent"`), so the
@@ -134,32 +135,40 @@ corners outside the rounded shape are see-through instead of showing a square
 window background. A per-pixel alpha window costs an alpha composition layer
 every frame; that is accepted here because the capsule shape *is* the design.
 
-- **Shape**: a `Border.islandChip` inside a 2 px margin; no bezel, no inner
-  screen, no shadow, no decorative dots. Body `Width`/`Height`/`CornerRadius`
-  are owned by the spring animator in code-behind: the Numbers content
-  (`RateRows`, plus `HoverPanel` when hovered) is measured unconstrained with
-  `Measure(Size.Infinity)` and the target becomes content + 2 px border (hover
-  width clamped to 360, minimum 108). The rate rows are measured with the
-  widest rate form (`1023` + `B/s`) swapped in, so live value updates never
-  change the rest width, and `ShowRates`/`ShowServers` do not re-target geometry
-  (hover width is measured once on enter); Graph is a fixed 340×138 body
-  (`GraphView` content box 338×136) with radius 30. Rest Numbers is a pill
-  (radius = height / 2); Graph and hover use radius 30–32. A 16 ms
+- **Shape**: a `Border.islandChip` inside a fixed transparent **envelope
+  window**; no bezel, no inner screen, no shadow, no decorative dots. The
+  envelope is `max(Graph, rest, hover)` + 2 px margin, measured by
+  `RecomputeEnvelope()` (`MeasureNumbers` unconstrained — rate rows measured with
+  the widest rate form swapped in (`1023` + `B/s`) so live value updates never
+  change the rest width; hover breakdown measured with `HoverPanel` shown for
+  that synchronous measure only). The island Border is horizontally centred and
+  top-anchored (`Margin="0,2,0,0"`) inside the envelope, and only its
+  `Width`/`Height`/`CornerRadius` animate — the OS window never resizes or moves
+  during the spring, which is what keeps the morph smooth. Numbers rest is a
+  pill (`radius = height / 2`); Graph is a 340×138 body (content box 338×136)
+  with radius 30; hover is 310-ish × content with radius 32. A 16 ms
   `DispatcherTimer` integrates a semi-implicit spring per dimension
   (`SpringWidth = 520`, `SpringHeight = 360` so height lags, `SpringRadius =
   520`; ζ = 0.62 expanding with ~8 % overshoot, ζ = 0.92 shrinking flat and
-  faster); reversal interrupts damp the velocity to 35 %. The horizontal centre
-  (`_centerX`, device px) is captured on open and after drag so the capsule
-  grows/shrinks around it; `Position.Y` stays put. Window open snaps (no startup
-  animation).
-- **Region**: the window is clipped to the current shape by a Win32 **window
-  region** (`Services/WindowShape.ApplyRoundedRect`): Avalonia 11 does no
+  faster); reversal interrupts damp the velocity to 35 %. The saved position
+  (`FloatingPositionX/Y`) is the **rest capsule's screen top-left** in device
+  px (`_anchorX/_anchorY`); the envelope window is placed at
+  `anchor − ((envW + 4 − restW) / 2) * scaling` in X and `anchor − 2 * scaling`
+  in Y, clamped inside the work area as a whole envelope. Drag recomputes the
+  anchor from the window position (`CaptureAnchorFromWindow`). `OnOpened` snaps
+  and then re-measures once in a `DispatcherPriority.Loaded` post (font metrics
+  can be incomplete at `Opened`, which used to leave the startup size wrong
+  until the first hover); animation is only enabled after that post (`_ready`).
+- **Region**: the window is clipped to the island's rounded shape by a Win32
+  **window region** (`Services/WindowShape.ApplyRoundedRect(hwnd, left, top,
+  width, height, radius)`, device pixels with a 1 px slack): Avalonia 11 does no
   per-pixel hit testing on Win32, so without the region the transparent corners
-  would swallow clicks meant for the window underneath. `ApplyShape()` uses the
-  animator's live `_width`/`_height`/`_radius` × `RenderScaling` and runs on
-  every animation frame, on open (inside `ApplyGeometry`) and on
-  `ScalingChanged`. The region is drawn one pixel larger than the body because a
-  region's edge is aliased and must not cut the body's antialiased edge. If it
+  would swallow clicks meant for the window underneath. `ApplyShape()` places
+  the region at the island's offset inside the envelope from the animator's
+  live size/radius. When the spring starts, `WindowShape.ClearRegion` clears the
+  region (whole envelope window takes hits and draws) so spring overshoot is
+  never clipped; the exact region is restored when the spring settles, on snap
+  targets, on envelope/language changes and on `ScalingChanged`. If shaping
   cannot be applied the chip is simply a rectangle — never broken.
   `TransparencyBackgroundFallback` is the body colour so a platform without
   per-pixel alpha degrades to an opaque card instead of a white square.

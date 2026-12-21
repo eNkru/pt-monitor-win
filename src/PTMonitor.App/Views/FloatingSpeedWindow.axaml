@@ -10,20 +10,25 @@
         Background="Transparent"
         TransparencyLevelHint="Transparent"
         TransparencyBackgroundFallback="#FF0A0A0B"
-        SizeToContent="WidthAndHeight"
         CanResize="False"
         WindowStartupLocation="Manual">
 
     <!-- The island: a pure black capsule with a hairline edge, no bezel, no
-         inner screen and no glow. The window paints nothing
-         (`Background="Transparent"` + per-pixel alpha) so the corners outside
-         the rounded shape are see-through; the 2 px margin gives the Win32
-         window region room to clip the corners without touching the body's
-         antialiased edge (see Services/WindowShape). Size and corner radius are
-         driven from code-behind: numbers rest = a pill, graph and hover = a
-         rounded card. The body stays opaque so rates read over any wallpaper. -->
-    <Grid Margin="2">
+         inner screen and no glow. The window is a fixed transparent envelope
+         sized for the largest capsule state (numbers rest, hover breakdown,
+         graph); the island Border is centred horizontally and top-anchored
+         inside it, and only its Width/Height/CornerRadius animate — the OS
+         window never moves or resizes during the spring. The Win32 window
+         region is set to the exact island shape when settled so the corners
+         outside it stay click-through (see Services/WindowShape); it is cleared
+         while the capsule morphs so overshoot is never clipped. The 2 px top
+         margin gives the region room to clip the corners without touching the
+         body's antialiased edge. -->
+    <Grid>
         <Border x:Name="Chip" Classes="islandChip"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,2,0,0"
                 PointerPressed="OnPointerPressed"
                 PointerMoved="OnPointerMoved"
                 PointerReleased="OnPointerReleased"
