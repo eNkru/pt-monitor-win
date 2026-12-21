@@ -23,6 +23,7 @@ C# / .NET 8 / Avalonia instead of Swift / SwiftUI / AppKit.
 - [Requirements](#requirements)
 - [Quick start (no build needed)](#quick-start-no-build-needed)
 - [Using the app](#using-the-app)
+- [UI design system](#ui-design-system)
 - [Building from source](#building-from-source)
 - [Command line (no GUI)](#command-line-no-gui)
 - [Data, settings and secrets](#data-settings-and-secrets)
@@ -419,6 +420,16 @@ The host field is deliberately forgiving: `nas.local`, `192.168.1.2:8080`,
 field *and* in the port field, the host field wins and the app tells you so.
 
 ---
+
+## UI design system
+
+The interface uses two fixed materials: warm **paper** for the main panel,
+Preferences, server editor and context menus, and a pure-black **island
+capsule** for the floating speed chip and desktop widget. Tokens, typography,
+self-drawn controls, per-surface layouts, motion and known deviations are
+documented in [`docs/ui-design.md`](docs/ui-design.md); the original visual
+proposal/mockups are preserved in
+[`docs/ui-design-proposal.html`](docs/ui-design-proposal.html).
 
 ## Building from source
 
