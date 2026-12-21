@@ -280,9 +280,8 @@ online.
 - **Two display modes**, chosen in Preferences:
   - **Numbers** — a full pill sized to the two rate rows (`↓ 1.2 MB/s` over
     `↑ 340 KB/s`), big mono values with small units and coloured arrows (green
-    download, orange upload). No fixed width: the capsule is only as wide as
-    the widest rate needs. Width changes (e.g. a longer rate string) spring to
-    the new size.
+    download, orange upload). The width is measured for the widest possible
+    rate (`1023 B/s`), so updating speeds never resize the window.
   - **Graph** — a fixed 340×138 rounded card with a rolling one-minute plot:
     download as a smooth green solid curve with a soft area fill, upload as a
     smooth orange dashed curve, both scaled to the peak of the visible window.
@@ -291,8 +290,10 @@ online.
 - **Hover** (Numbers mode) — the capsule morphs open with a Shima-style spring
   (width leads, height lags slightly, ~8 % overshoot; the horizontal centre
   stays fixed) to list every enabled server's rates (or `Offline`) and the
-  gesture hint, then springs back flat and faster when the pointer leaves. The
-  Win32 window region follows the shape on every frame of the animation.
+  gesture hint, then springs back flat and faster when the pointer leaves
+  (after a 150 ms grace, verified against the OS cursor position so the morph
+  moving under the pointer cannot make it flicker). The Win32 window region
+  follows the shape on every frame of the animation.
 - **Drag** — moves the chip; the position is saved and restored on the next
   launch, clamped back on-screen if the display layout changed. A single
   click does nothing: the chip is a drag handle, not a panel toggle.

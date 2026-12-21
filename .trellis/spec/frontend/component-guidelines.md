@@ -103,8 +103,9 @@ Classes in use: surfaces `paperWindow`, `paperCard`, `paperInset`, `segTrack`,
   `#FF0A0A0B`. Body is `Border.islandChip` inside a 2 px margin; its
   `Width`/`Height`/`CornerRadius` are driven by the spring animator in
   code-behind: Numbers and hover sizes are measured from the content (rate rows
-  + hover breakdown, hover width clamped to 360), Graph is a fixed 340×138
-  rounded card. The Win32 region is re-applied every animation frame from the
+  measured with the widest rate form so value updates never resize; hover
+  breakdown measured once on enter, width clamped to 360), Graph is a fixed
+  340×138 rounded card. The Win32 region is re-applied every animation frame from the
   animator's live body size and radius, and on `ScalingChanged` (see
   `Services/WindowShape`). The body stays opaque; only the corners outside the
   shape are transparent.

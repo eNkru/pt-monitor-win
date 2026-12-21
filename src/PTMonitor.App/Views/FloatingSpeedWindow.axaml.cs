@@ -59,6 +59,14 @@ public partial class FloatingSpeedWindow : Window
     private const double SpringRadius = 520;
     private const double ExpandingZeta = 0.62;
     private const double ShrinkingZeta = 0.92;
+    // Leaving the capsule collapses it only after this grace period, so a
+    // transient pointer exit while the window morphs under the cursor cannot
+    // make the chip flicker open/closed.
+    private const int CollapseGraceMs = 150;
+    // The widest form of a rate (see Services/RateParts): the rest capsule is
+    // sized for this, so value updates never resize the window.
+    private const string WidestRateValue = "1023";
+    private const string WidestRateUnit = "B/s";
 
     private FloatingDisplayMode _displayMode = FloatingDisplayMode.Numbers;
     private bool _hovered;
@@ -87,6 +95,7 @@ public partial class FloatingSpeedWindow : Window
     private bool _hasCenter;
 
     private readonly DispatcherTimer _animation;
+    private readonly DispatcherTimer _collapseTimer;
 
     private PointerPressedEventArgs? _pressArgs;
     private Point _pressPoint;
@@ -109,6 +118,8 @@ public partial class FloatingSpeedWindow : Window
         BuildMenu();
         _animation = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _animation.Tick += OnAnimationTick;
+        _collapseTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(CollapseGraceMs) };
+        _collapseTimer.Tick += OnCollapseGraceElapsed;
         // A DPI change (dragging the chip to another monitor) leaves a stale
         // region unless it is re-applied.
         ScalingChanged += (_, _) => ApplyShape();
@@ -141,8 +152,8 @@ public partial class FloatingSpeedWindow : Window
         SetRate(UpText, UpUnit, up, online);
         SetRate(GraphDownText, GraphDownUnit, down, online);
         SetRate(GraphUpText, GraphUpUnit, up, online);
-        // A wider or narrower rate string changes the capsule's rest width.
-        UpdateTargets(animate: true);
+        // Rest geometry is sized for the widest rate form, so new values never
+        // resize the capsule.
     }
 
     private static void SetRate(TextBlock value, TextBlock unit, long rate, bool online)
@@ -164,8 +175,9 @@ public partial class FloatingSpeedWindow : Window
         _serverLines = lines;
         if (_displayMode == FloatingDisplayMode.Numbers && _hovered)
         {
+            // Only the text inside the expanded card changes; the hover width
+            // was measured on enter and stays put while rates tick.
             BuildServerLines();
-            UpdateTargets(animate: true);
         }
     }
 
@@ -251,16 +263,30 @@ public partial class FloatingSpeedWindow : Window
     /// </summary>
     private Size MeasureNumbers(bool hovered)
     {
+        // Measure the rate rows with the widest possible rate form so the rest
+        // capsule keeps one size for every value ("0 B/s" up to "1023 B/s").
+        var downValue = DownText.Text;
+        var downUnit = DownUnit.Text;
+        var upValue = UpText.Text;
+        var upUnit = UpUnit.Text;
+        DownText.Text = WidestRateValue;
+        DownUnit.Text = WidestRateUnit;
+        UpText.Text = WidestRateValue;
+        UpUnit.Text = WidestRateUnit;
         RateRows.Measure(Size.Infinity);
         var width = RateRows.DesiredSize.Width;
         var height = RateRows.DesiredSize.Height;
+        DownText.Text = downValue;
+        DownUnit.Text = downUnit;
+        UpText.Text = upValue;
+        UpUnit.Text = upUnit;
+
         if (hovered)
         {
-            var wasVisible = HoverPanel.IsVisible;
-            HoverPanel.IsVisible = true;
+            // Measure the hidden hover panel directly (no IsVisible toggle, so
+            // no transient layout/hit-test change under the pointer).
             HoverPanel.Measure(Size.Infinity);
             var hover = HoverPanel.DesiredSize;
-            HoverPanel.IsVisible = wasVisible;
             width = Math.Max(width, hover.Width);
             height += hover.Height;
         }
@@ -398,6 +424,7 @@ public partial class FloatingSpeedWindow : Window
 
     private void OnPointerEntered(object? sender, PointerEventArgs e)
     {
+        _collapseTimer.Stop();
         if (_displayMode != FloatingDisplayMode.Numbers || _dragged || _hovered) return;
         _hovered = true;
         BuildServerLines();
@@ -408,13 +435,42 @@ public partial class FloatingSpeedWindow : Window
 
     private void OnPointerExited(object? sender, PointerEventArgs e)
     {
-        // Never collapse in the middle of a press or drag: the pointer
-        // deliberately leaves the chip while it is being moved.
+        // Do not trust the exit itself: during the morph the window is resized
+        // and repositioned under the cursor every frame, so Avalonia can report
+        // an exit while the pointer is still on the chip (or a child exit may
+        // bubble). Wait out a short grace and then check the real state.
         if (_pressed || _dragged) return;
-        // A child losing the pointer (the content moves under it while the
-        // capsule morphs) must not count as leaving the chip.
-        if (!ReferenceEquals(e.Source, Chip) || Chip.IsPointerOver) return;
+        _collapseTimer.Stop();
+        _collapseTimer.Start();
+    }
+
+    private void OnCollapseGraceElapsed(object? sender, EventArgs e)
+    {
+        _collapseTimer.Stop();
+        if (_pressed || _dragged) return;
+        if (IsCursorOverChip()) return;
         CollapseHover();
+    }
+
+    /// <summary>
+    /// Whether the OS cursor is really inside the chip's current screen rect.
+    /// Avalonia's <c>IsPointerOver</c> goes stale while the window is resized
+    /// and repositioned under a stationary pointer during the morph (no mouse
+    /// move arrives to recompute it), so the collapse check reads the cursor
+    /// position directly; off Windows it falls back to Avalonia's state.
+    /// </summary>
+    private bool IsCursorOverChip()
+    {
+        if (DesktopLayer.CursorPosition() is { } cursor)
+        {
+            var scaling = RenderScaling > 0 ? RenderScaling : 1.0;
+            var position = Position;
+            var width = (int)Math.Round((_width + WindowMargin * 2) * scaling);
+            var height = (int)Math.Round((_height + WindowMargin * 2) * scaling);
+            return cursor.X >= position.X && cursor.X < position.X + width
+                && cursor.Y >= position.Y && cursor.Y < position.Y + height;
+        }
+        return Chip.IsPointerOver;
     }
 
     private void CollapseHover(bool apply = true)

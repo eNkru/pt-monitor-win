@@ -139,7 +139,10 @@ every frame; that is accepted here because the capsule shape *is* the design.
   are owned by the spring animator in code-behind: the Numbers content
   (`RateRows`, plus `HoverPanel` when hovered) is measured unconstrained with
   `Measure(Size.Infinity)` and the target becomes content + 2 px border (hover
-  width clamped to 360, minimum 108); Graph is a fixed 340×138 body
+  width clamped to 360, minimum 108). The rate rows are measured with the
+  widest rate form (`1023` + `B/s`) swapped in, so live value updates never
+  change the rest width, and `ShowRates`/`ShowServers` do not re-target geometry
+  (hover width is measured once on enter); Graph is a fixed 340×138 body
   (`GraphView` content box 338×136) with radius 30. Rest Numbers is a pill
   (radius = height / 2); Graph and hover use radius 30–32. A 16 ms
   `DispatcherTimer` integrates a semi-implicit spring per dimension
@@ -168,11 +171,15 @@ every frame; that is accepted here because the capsule shape *is* the design.
   `HoverPanel` (one line per enabled server with compact rates plus the gesture
   hint, built in code from `AppServices.UpdateFloatingRates` →
   `ShowServers(ChipServerLine)`; `StackPanel.islandHover` fades Opacity 0→1 over
-  160 ms) and re-targets the spring; `PointerExited` collapses it unless a
-  press/drag is in progress. The exit handler ignores child exits and checks
-  `Chip.IsPointerOver` — the content moves under the pointer while the capsule
-  morphs, and a child losing pointer-over must not collapse the chip. Graph
-  mode never expands. There is no tooltip — the hint line replaces it.
+  160 ms) and re-targets the spring. `PointerExited` does **not** collapse
+  directly: it starts a 150 ms `_collapseTimer` (unless pressing/dragging), and
+  the tick checks `IsCursorOverChip()` — the OS cursor (`DesktopLayer.
+  CursorPosition`) against the chip's current screen rect, falling back to
+  `Chip.IsPointerOver` off Windows. Avalonia's pointer-over state goes stale
+  while the window is resized/repositioned under a stationary cursor during the
+  morph, so trusting it (or raw exit events / child exits) makes the chip
+  flicker open and closed. `PointerEntered` stops the grace timer. Graph mode
+  never expands. There is no tooltip — the hint line replaces it.
 
 - `SyncFloatingWindow()` (called from the constructor and every
   `Settings.Changed`) shows/hides it to match `Settings.ShowFloatingSpeeds`,
