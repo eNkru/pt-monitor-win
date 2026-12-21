@@ -30,8 +30,10 @@
                 PointerEntered="OnPointerEntered"
                 PointerExited="OnPointerExited">
             <Grid>
-                <!-- Graph mode: sparkline full-bleed behind the readouts. -->
-                <Grid x:Name="GraphView" IsVisible="False">
+                <!-- Graph mode: sparkline full-bleed behind the readouts. The
+                     content box is 2 px smaller than the 340x138 body because
+                     the island border takes 1 px on each side. -->
+                <Grid x:Name="GraphView" Width="338" Height="136" IsVisible="False">
                     <views:SpeedGraph x:Name="Graph" />
                     <!-- Readability fade at the top so the readouts sit on a
                          predictable dark band without an opaque plate. -->
@@ -65,9 +67,11 @@
                     </Grid>
                 </Grid>
 
-                <!-- Numbers mode (rest + hover-expanded breakdown). -->
+                <!-- Numbers mode (rest + hover-expanded breakdown). Both panels
+                     are measured by code-behind so the capsule hugs its data
+                     at rest and grows only as far as the breakdown needs. -->
                 <StackPanel x:Name="NumbersView">
-                    <StackPanel Margin="26,15,26,15" Spacing="2">
+                    <StackPanel x:Name="RateRows" Margin="20,12,20,12" Spacing="2">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="DownArrow" Classes="islandArrow dl" />
                             <TextBlock x:Name="DownText" Classes="islandValue" />
@@ -80,7 +84,8 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <StackPanel x:Name="HoverPanel" IsVisible="False" Margin="24,0,24,13">
+                    <StackPanel x:Name="HoverPanel" Classes="islandHover" IsVisible="False"
+                                Margin="20,0,20,12">
                         <Border Height="1" Background="#1AFFFFFF" Margin="0,0,0,9" />
                         <!-- One line per enabled server, rebuilt in code. -->
                         <StackPanel x:Name="ServerLines" Spacing="3" />

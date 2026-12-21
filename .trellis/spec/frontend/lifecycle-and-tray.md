@@ -135,18 +135,29 @@ window background. A per-pixel alpha window costs an alpha composition layer
 every frame; that is accepted here because the capsule shape *is* the design.
 
 - **Shape**: a `Border.islandChip` inside a 2 px margin; no bezel, no inner
-  screen, no shadow, no decorative dots. Geometry is set in code:
-  `NumbersWidth = 300`, `GraphWidth = 340`, graph height `138`; Numbers rest is
-  a pill (`CornerRadius = height / 2`), Graph and the hover-expanded card use
-  `CornerRadius = 32`. The window is clipped to the current shape by a Win32
-  **window region** (`Services/WindowShape.ApplyRoundedRect`): Avalonia 11 does
-  no per-pixel hit testing on Win32, so without the region the transparent
-  corners would swallow clicks meant for the window underneath. `ApplyShape()`
-  reads the chip's live `Bounds` (logical) × `RenderScaling` and runs on open,
-  on `Chip.SizeChanged` (mode switch, hover expand) and on `ScalingChanged`
-  (another monitor). The region is drawn one pixel larger than the body because
-  a region's edge is aliased and must not cut the body's antialiased edge. If
-  it cannot be applied the chip is simply a rectangle — never broken.
+  screen, no shadow, no decorative dots. Body `Width`/`Height`/`CornerRadius`
+  are owned by the spring animator in code-behind: the Numbers content
+  (`RateRows`, plus `HoverPanel` when hovered) is measured unconstrained with
+  `Measure(Size.Infinity)` and the target becomes content + 2 px border (hover
+  width clamped to 360, minimum 108); Graph is a fixed 340×138 body
+  (`GraphView` content box 338×136) with radius 30. Rest Numbers is a pill
+  (radius = height / 2); Graph and hover use radius 30–32. A 16 ms
+  `DispatcherTimer` integrates a semi-implicit spring per dimension
+  (`SpringWidth = 520`, `SpringHeight = 360` so height lags, `SpringRadius =
+  520`; ζ = 0.62 expanding with ~8 % overshoot, ζ = 0.92 shrinking flat and
+  faster); reversal interrupts damp the velocity to 35 %. The horizontal centre
+  (`_centerX`, device px) is captured on open and after drag so the capsule
+  grows/shrinks around it; `Position.Y` stays put. Window open snaps (no startup
+  animation).
+- **Region**: the window is clipped to the current shape by a Win32 **window
+  region** (`Services/WindowShape.ApplyRoundedRect`): Avalonia 11 does no
+  per-pixel hit testing on Win32, so without the region the transparent corners
+  would swallow clicks meant for the window underneath. `ApplyShape()` uses the
+  animator's live `_width`/`_height`/`_radius` × `RenderScaling` and runs on
+  every animation frame, on open (inside `ApplyGeometry`) and on
+  `ScalingChanged`. The region is drawn one pixel larger than the body because a
+  region's edge is aliased and must not cut the body's antialiased edge. If it
+  cannot be applied the chip is simply a rectangle — never broken.
   `TransparencyBackgroundFallback` is the body colour so a platform without
   per-pixel alpha degrades to an opaque card instead of a white square.
 - **Foreground**: the Window sets `Foreground = OnIsland`; the styles carry
@@ -154,12 +165,14 @@ every frame; that is accepted here because the capsule shape *is* the design.
   `DownAccent #5AD98C` / `UpAccent #F0A85E`). The body is a fixed dark fill, so
   the text must not follow the OS theme — dark-on-dark would vanish.
 - **Hover breakdown** (Numbers mode): `Chip.PointerEntered` shows the
-  `HoverPanel` (one line per enabled server plus the gesture hint, built in
-  code from `AppServices.UpdateFloatingRates` → `ShowServers(ChipServerLine)`),
-  expands the window height and re-shapes the region; `PointerExited`
-  collapses it unless a press/drag is in progress (`OnPointerMoved` collapses
-  after the move loop). Graph mode never expands. There is no tooltip — the
-  hint line replaces it.
+  `HoverPanel` (one line per enabled server with compact rates plus the gesture
+  hint, built in code from `AppServices.UpdateFloatingRates` →
+  `ShowServers(ChipServerLine)`; `StackPanel.islandHover` fades Opacity 0→1 over
+  160 ms) and re-targets the spring; `PointerExited` collapses it unless a
+  press/drag is in progress. The exit handler ignores child exits and checks
+  `Chip.IsPointerOver` — the content moves under the pointer while the capsule
+  morphs, and a child losing pointer-over must not collapse the chip. Graph
+  mode never expands. There is no tooltip — the hint line replaces it.
 
 - `SyncFloatingWindow()` (called from the constructor and every
   `Settings.Changed`) shows/hides it to match `Settings.ShowFloatingSpeeds`,
@@ -170,9 +183,10 @@ every frame; that is accepted here because the capsule shape *is* the design.
 - Display modes (`FloatingDisplayMode`): `Numbers` — two rate rows (`value`
   mono 21 + small `unit`, `ByteRateFormatter.Rate` split by
   `Services/RateParts.Split`) with `—` when `Aggregate.OnlineServers == 0`;
-  `Graph` — `SpeedGraph`, a custom control that draws two overlaid series
-  (download `#5AD98C`, upload `#F0A85E`) over the last 60 one-second samples,
-  scaled to the peak of the visible window. The plot fills the capsule, the
+  `Graph` — `SpeedGraph`, a custom control that draws two overlaid smooth
+  series (download `#5AD98C` solid with an area fill, upload `#F0A85E` dashed,
+  Catmull-Rom → cubic Bezier with control points clamped inside the plot) over
+  the last 60 one-second samples, scaled to the peak of the visible window. The plot fills the capsule, the
   current rates sit in the top corners as plain text over a top readability
   gradient (no `OutlinedText`, no opaque plates), and `60s ago` / `now` labels
   sit along the bottom. No assets, no chart library.

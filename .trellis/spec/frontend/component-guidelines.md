@@ -100,11 +100,14 @@ Classes in use: surfaces `paperWindow`, `paperCard`, `paperInset`, `segTrack`,
 - Floating chip: `Topmost="True"`, `ShowActivated="False"`, `CanResize="False"`,
   `SizeToContent="WidthAndHeight"`, `Background="Transparent"` +
   `TransparencyLevelHint="Transparent"`, `TransparencyBackgroundFallback`
-  `#FF0A0A0B`. Body is `Border.islandChip` inside a 2 px margin; width/radius
-  are set in code (Numbers 300 wide rest = pill radius, Graph 340×138, hover =
-  rounded card). The Win32 region is re-applied from the body's live `Bounds`
-  on `SizeChanged` and `ScalingChanged` (see `Services/WindowShape`). The body
-  stays opaque; only the corners outside the shape are transparent.
+  `#FF0A0A0B`. Body is `Border.islandChip` inside a 2 px margin; its
+  `Width`/`Height`/`CornerRadius` are driven by the spring animator in
+  code-behind: Numbers and hover sizes are measured from the content (rate rows
+  + hover breakdown, hover width clamped to 360), Graph is a fixed 340×138
+  rounded card. The Win32 region is re-applied every animation frame from the
+  animator's live body size and radius, and on `ScalingChanged` (see
+  `Services/WindowShape`). The body stays opaque; only the corners outside the
+  shape are transparent.
 - Desktop widget: fixed 304×152 window (300×148 `Border.islandCard` radius 30
   inside a 2 px margin), same transparent-window rules.
 - Dialogs (Preferences, Server editor): **borderless paper shells** —
@@ -177,7 +180,9 @@ Graph readouts in the island sit over live data on a **pure black** surface.
 The top of the chip carries a `#CC0A0A0B → transparent` gradient overlay, so
 plain `TextBlock`s stay readable without opaque plates and without any
 per-glyph outline. `Views/OutlinedText` was removed together with the
-translucent desktop-widget card; do not reintroduce it.
+translucent desktop-widget card; do not reintroduce it. `SpeedGraph` draws
+both series as Catmull-Rom → cubic Bezier smooth curves (control points clamped
+inside the plot); download is solid with an area fill, upload is dashed.
 
 ## Anti-patterns
 

@@ -175,6 +175,7 @@ public static class L10n
         ["Passwords are saved with Windows DPAPI, never in settings.json."] =
             "密码通过 Windows DPAPI 保存，不会写入 settings.json。",
         ["Connection, credentials and validation."] = "连接、凭据与校验。",
+        ["Drag to move · Right-click menu · Double-click web UI"] = "拖动移动 · 右键菜单 · 双击打开网页界面",
         ["Minimize"] = "最小化",
         ["Close"] = "关闭",
     };

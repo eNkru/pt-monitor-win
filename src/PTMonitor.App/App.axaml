@@ -474,6 +474,14 @@
             <Setter Property="Foreground" Value="{StaticResource OnIsland3}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
+        <Style Selector="StackPanel.islandHover">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.16" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
         <Style Selector="TextBlock.islandHint">
             <Setter Property="FontSize" Value="10.5" />
             <Setter Property="Foreground" Value="{StaticResource OnIsland3}" />

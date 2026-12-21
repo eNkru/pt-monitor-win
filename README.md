@@ -273,21 +273,26 @@ focusable (`Tab`, then `Enter` / `Space` to expand).
 
 ### Floating speed chip
 
-A compact **black island capsule** (300×80 logical px in Numbers; the same
-capsule becomes a 340×138 rounded card in Graph mode) that stays on top of
-other windows. It shows the aggregate rates and `—` when no server is online.
+A **black island capsule** that hugs its data at rest (Numbers) and stays on
+top of other windows. It shows the aggregate rates and `—` when no server is
+online.
 
 - **Two display modes**, chosen in Preferences:
-  - **Numbers** — `↓ 1.2 MB/s` over `↑ 340 KB/s`, big mono values with small
-    units and coloured arrows (green download, orange upload).
-  - **Graph** — a rolling one-minute plot: download in green, upload in orange,
-    both overlaid and scaled to the peak of the visible window. The plot fills
-    the capsule, and the current `↓` / `↑` rates sit in the top corners over a
-    soft readability fade (no opaque plate), with `60s ago` / `now` beneath.
-- **Hover** (Numbers mode) — the capsule expands to list every enabled server's
-  rates (or `Offline`) and the gesture hint, and collapses when the pointer
-  leaves. Its transparent corners keep following the shape through the Win32
-  window region.
+  - **Numbers** — a full pill sized to the two rate rows (`↓ 1.2 MB/s` over
+    `↑ 340 KB/s`), big mono values with small units and coloured arrows (green
+    download, orange upload). No fixed width: the capsule is only as wide as
+    the widest rate needs. Width changes (e.g. a longer rate string) spring to
+    the new size.
+  - **Graph** — a fixed 340×138 rounded card with a rolling one-minute plot:
+    download as a smooth green solid curve with a soft area fill, upload as a
+    smooth orange dashed curve, both scaled to the peak of the visible window.
+    The current `↓` / `↑` rates sit in the top corners over a readability fade
+    (no opaque plate), with `60s ago` / `now` beneath.
+- **Hover** (Numbers mode) — the capsule morphs open with a Shima-style spring
+  (width leads, height lags slightly, ~8 % overshoot; the horizontal centre
+  stays fixed) to list every enabled server's rates (or `Offline`) and the
+  gesture hint, then springs back flat and faster when the pointer leaves. The
+  Win32 window region follows the shape on every frame of the animation.
 - **Drag** — moves the chip; the position is saved and restored on the next
   launch, clamped back on-screen if the display layout changed. A single
   click does nothing: the chip is a drag handle, not a panel toggle.
