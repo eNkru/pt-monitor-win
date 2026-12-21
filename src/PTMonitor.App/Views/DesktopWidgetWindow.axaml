@@ -2,63 +2,78 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="using:PTMonitor.App.Views"
         x:Class="PTMonitor.App.Views.DesktopWidgetWindow"
+        Foreground="{StaticResource OnIsland}"
         SystemDecorations="None"
         ShowInTaskbar="False"
         ShowActivated="False"
         Topmost="False"
         TransparencyLevelHint="Transparent"
         Background="Transparent"
-        Width="300" Height="176"
+        TransparencyBackgroundFallback="#FF0A0A0B"
+        Width="304" Height="152"
         CanResize="False"
         WindowStartupLocation="Manual">
 
-    <!-- A soft rounded panel gives the rate readout a predictable contrast
-         surface over varied wallpaper. The transparent Grid remains the full
-         pointer hit surface so blank areas can still drag the widget. -->
-    <Grid x:Name="Card" Background="Transparent" Margin="4"
-          RowDefinitions="Auto,Auto,Auto,*,Auto"
+    <!-- The desktop widget uses the same island material as the floating
+         chip: pure black, hairline edge, white alpha text, no per-glyph
+         outlines. The transparent Grid is the full pointer hit surface so
+         blank areas still drag the widget. -->
+    <Grid x:Name="Card" Background="Transparent" Margin="2"
+          RowDefinitions="Auto,Auto,Auto,Auto"
           PointerPressed="OnPointerPressed"
           PointerMoved="OnPointerMoved"
           PointerReleased="OnPointerReleased">
 
-        <Border Grid.RowSpan="5" Classes="desktopWidgetSurface" CornerRadius="16" />
+        <Border Grid.RowSpan="4" Classes="islandCard" IsHitTestVisible="False" />
 
-        <!-- Header: the product name and the lock control. It is invisible
-             (row 0 keeps its height, so nothing moves) until the pointer is
-             over the card; while hidden it does not hit-test, so a press in
-             its corner still drags. -->
+        <!-- Header: product mark, name and the lock control. Invisible (row 0
+             keeps its height, so nothing moves) until hovered; hidden, it does
+             not hit-test, so a press in its corner still drags. -->
         <Grid Grid.Row="0" x:Name="Header" Classes="widgetHeader"
-              Opacity="0" IsHitTestVisible="False" ColumnDefinitions="*,Auto">
-            <views:OutlinedText Grid.Column="0" x:Name="TitleText" Classes="widgetTitle"
-                                VerticalAlignment="Center" />
-            <Button Grid.Column="1" x:Name="LockButton" Classes="widgetButton" Click="OnLockClicked"
-                    VerticalAlignment="Center">
-                <views:OutlinedText x:Name="LockText" Classes="widgetSummary" />
+              Opacity="0" IsHitTestVisible="False" ColumnDefinitions="*,Auto"
+              Margin="16,10,12,0">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Border Classes="brandMark" Width="20" Height="20" CornerRadius="7">
+                    <Grid>
+                        <TextBlock Text="PT" FontFamily="{StaticResource MonoFont}" FontSize="7.5"
+                                   FontWeight="Bold" Foreground="#FAF9F5"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Classes="brandBar" Height="3" />
+                    </Grid>
+                </Border>
+                <TextBlock x:Name="TitleText" Classes="serifTitle" FontSize="13"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+            <Button Grid.Column="1" x:Name="LockButton" Classes="islandGhostButton"
+                    Click="OnLockClicked" VerticalAlignment="Center">
+                <TextBlock x:Name="LockText" FontSize="11.5" />
             </Button>
         </Grid>
 
-        <!-- Aggregate rates. -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="5" Margin="0,4,0,0">
-            <views:OutlinedText x:Name="DownArrow" Classes="widgetArrow" VerticalAlignment="Center" />
-            <views:OutlinedText x:Name="DownText" Classes="widgetRate" VerticalAlignment="Center" />
-        </StackPanel>
-        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="5" Margin="0,1,0,0">
-            <views:OutlinedText x:Name="UpArrow" Classes="widgetArrow" VerticalAlignment="Center" />
-            <views:OutlinedText x:Name="UpText" Classes="widgetRate" VerticalAlignment="Center" />
-        </StackPanel>
+        <!-- Aggregate rates: one horizontal row of two island rate stacks. -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="18,6,18,0">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="DownArrow" Classes="islandArrow dl" FontSize="12" />
+                <TextBlock x:Name="DownText" Classes="islandValue" FontSize="19" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
+                        VerticalAlignment="Center">
+                <TextBlock x:Name="UpArrow" Classes="islandArrow ul" FontSize="12" />
+                <TextBlock x:Name="UpText" Classes="islandValue" FontSize="19" />
+            </StackPanel>
+        </Grid>
 
-        <!-- The rolling graph: one sample per second, 60 samples. -->
-        <views:SpeedGraph Grid.Row="3" x:Name="Graph" Margin="0,4,0,0" />
+        <!-- One-minute graph stays visible as quiet trend context. -->
+        <views:SpeedGraph Grid.Row="2" x:Name="Graph" Margin="16,6,16,4" Height="34" />
 
-        <!-- Status: one dot plus one number (not configured / N active /
-             N/M online). The dot keeps its place in every form, so the line
-             never re-flows; only its colour changes. -->
-        <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="5"
-                    Margin="0,4,0,0" VerticalAlignment="Bottom">
-            <views:OutlinedText x:Name="StatusDot" Classes="widgetDot" Text="●"
-                                VerticalAlignment="Center" />
-            <views:OutlinedText x:Name="StatusText" Classes="widgetSummary"
-                                VerticalAlignment="Center" />
-        </StackPanel>
+        <!-- Status pill: dot plus one concise summary. -->
+        <Border Grid.Row="3" Classes="islandPill" HorizontalAlignment="Left"
+                Margin="16,0,0,10">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <Ellipse x:Name="StatusDot" Width="6" Height="6" VerticalAlignment="Center" />
+                <TextBlock x:Name="StatusText" FontSize="11" Foreground="{StaticResource OnIsland2}"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

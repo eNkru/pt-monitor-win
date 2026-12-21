@@ -146,8 +146,9 @@ public partial class MainPanelWindow : Window
 
     private void ApplyLocalization()
     {
-        DownLabel.Text = L10n.S("↓ Speed");
-        UpLabel.Text = L10n.S("↑ Speed");
+        OverviewLabel.Text = L10n.S("Overview");
+        DownLabel.Text = L10n.S("Download");
+        UpLabel.Text = L10n.S("Upload");
         ActiveLabel.Text = L10n.S("Active Torrents");
         FreeLabel.Text = L10n.S("Free Space");
         ModeAll.Content = L10n.ListMode(TorrentListMode.All);
@@ -156,9 +157,9 @@ public partial class MainPanelWindow : Window
         ModeActive.Content = L10n.ListMode(TorrentListMode.Active);
         EmptyText.Text = L10n.S("No servers configured");
         AddServerButton.Content = L10n.S("Add Server…");
-        ((TextBlock)((StackPanel)RefreshButton.Content!).Children[1]).Text = L10n.S("Refresh Now");
-        ((TextBlock)((StackPanel)PreferencesButton.Content!).Children[1]).Text = L10n.S("Preferences…");
-        ((TextBlock)((StackPanel)QuitButton.Content!).Children[1]).Text = L10n.S("Quit PT Monitor");
+        RefreshLabel.Text = L10n.S("Refresh Now");
+        PreferencesLabel.Text = L10n.S("Preferences…");
+        QuitLabel.Text = L10n.S("Quit PT Monitor");
         SyncModeSelection();
     }
 
@@ -184,6 +185,16 @@ public partial class MainPanelWindow : Window
             _ => TorrentListMode.All,
         };
         ViewModel.SelectMode(mode);
+        SyncModeSelection();
+    }
+
+    /// <summary>Enter/Space expands a focused torrent card, like a click.</summary>
+    private void OnRowKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is not (Key.Enter or Key.Space)) return;
+        if ((sender as Avalonia.Controls.Control)?.DataContext is not TorrentRowViewModel row) return;
+        ViewModel.ToggleExpanded(row);
+        e.Handled = true;
     }
 
     private void OnRowPointerPressed(object? sender, PointerPressedEventArgs e)

@@ -22,9 +22,10 @@ src/PTMonitor.App/
   ViewModels/
     PanelViewModel.cs        sections, rows, expansion, aggregate, filters
   Views/
-    MainPanelWindow.axaml(.cs)
-    FloatingSpeedWindow.axaml(.cs)
+    MainPanelWindow.axaml(.cs)    paper tray card
+    FloatingSpeedWindow.axaml(.cs) island capsule + hover breakdown
     SpeedGraph.cs                 rolling graph control, drawn at runtime
+    RateParts.cs                  splits a formatted byte rate into value + unit (island surfaces)
     PreferencesWindow.axaml(.cs)
     ServerEditorWindow.axaml(.cs)
 ```

@@ -130,6 +130,54 @@ public static class L10n
         ["Working"] = "正常",
         ["Not working"] = "异常",
         ["Could not save the password (%@). Nothing was saved."] = "无法保存密码（%@）。未保存任何更改。",
+
+        // Redesign strings (paper + island)
+        ["Preferences"] = "偏好设置",
+        ["About"] = "关于",
+        ["Download"] = "下载",
+        ["Upload"] = "上传",
+        ["Overview"] = "总览",
+        ["Offline"] = "离线",
+        ["60s ago"] = "60 秒前",
+        ["now"] = "现在",
+        ["Floating chip"] = "浮动芯片",
+        ["Live preview"] = "实时预览",
+        ["Changes apply live"] = "更改即时生效",
+        ["Reset page"] = "重置本页",
+        ["Version"] = "版本",
+        ["Project repository"] = "项目仓库",
+        ["Open the project repository"] = "打开项目仓库",
+        ["Language, polling and tray tooltip."] = "语言、轮询与托盘提示。",
+        ["Floating chip, desktop widget and panel list."] = "浮动芯片、桌面组件与面板列表。",
+        ["Manage the qBittorrent and Transmission servers."] = "管理 qBittorrent 与 Transmission 服务器。",
+        ["Version, privacy and the project repository."] = "版本、隐私与项目仓库。",
+        ["Applies immediately across the panel, tray and floating surfaces."] =
+            "立即作用于主面板、托盘与浮动界面。",
+        ["Global interval for polling every enabled server."] = "所有启用服务器的全局轮询间隔。",
+        ["Shows the current rates in the tray icon tooltip."] = "在托盘图标提示中显示当前速度。",
+        ["Always-on-top capsule; drag to move, right-click for options, double-click for web UI."] =
+            "始终置顶的胶囊；拖动移动，右键打开选项，双击打开网页界面。",
+        ["Numbers show the rates directly; Graph keeps a 60-second sparkline."] =
+            "数字直接显示速率；速度图保留 60 秒曲线。",
+        ["Sits above desktop icons and below every window; hover to lock."] =
+            "位于桌面图标之上、所有窗口之下；悬停显示锁定。",
+        ["Also switchable from the panel's filter bar."] = "也可以在主面板的筛选条临时切换。",
+        ["Read-only by design: PT Monitor only polls your servers and keeps credentials on this PC (DPAPI)."] =
+            "只读设计：PT Monitor 只轮询你的服务器，凭据仅保存在本机（DPAPI）。",
+        ["The client type this server runs."] = "这台服务器运行的客户端类型。",
+        ["Bare host, IP, host:port or a pasted URL."] = "主机名、IP、主机:端口或粘贴的 URL。",
+        ["Defaults to 8080 for qBittorrent and 9091 for Transmission."] =
+            "qBittorrent 默认 8080，Transmission 默认 9091。",
+        ["On by default for new servers; inferred from the host scheme."] =
+            "新建服务器默认开启；也会从主机的协议推断。",
+        ["Only for this server; common on a LAN NAS."] = "仅对这台服务器生效；局域网 NAS 常见。",
+        ["Disabled servers are never contacted."] = "已停用的服务器不会被连接。",
+        ["Passwords are saved with Windows DPAPI, never in settings.json."] =
+            "密码通过 Windows DPAPI 保存，不会写入 settings.json。",
+        ["Connection, credentials and validation."] = "连接、凭据与校验。",
+        ["Drag to move · Right-click menu · Double-click web UI"] = "拖动移动 · 右键菜单 · 双击打开网页界面",
+        ["Minimize"] = "最小化",
+        ["Close"] = "关闭",
     };
 
     public static void SetLanguage(AppLanguage language)

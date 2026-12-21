@@ -2,71 +2,134 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="PTMonitor.App.Views.ServerEditorWindow"
         Title="Edit Server"
-        Width="480" MaxHeight="760"
-        MinWidth="420"
+        SystemDecorations="None"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        TransparencyBackgroundFallback="#FFF6F4EC"
+        Foreground="{StaticResource Ink}"
+        Width="500"
         SizeToContent="Height"
-        CanResize="True"
+        CanResize="False"
         WindowStartupLocation="CenterOwner">
 
-    <ScrollViewer>
-        <StackPanel Margin="20" Spacing="14">
-            <TextBlock Text="Edit Server" FontWeight="SemiBold" FontSize="15" x:Name="HeaderLabel" />
-
-            <!-- Connection -->
-            <StackPanel Spacing="8">
-                <TextBlock Classes="prefSection" Text="Connection" x:Name="ConnectionLabel" />
-
-                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto"
-                      ColumnSpacing="10" RowSpacing="8">
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Type" VerticalAlignment="Center" x:Name="TypeLabel" />
-                    <ComboBox Grid.Row="0" Grid.Column="1" x:Name="KindPicker" SelectionChanged="OnKindChanged"
-                              HorizontalAlignment="Stretch" />
-
-                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Name" VerticalAlignment="Center" x:Name="NameLabel" />
-                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="NameField" />
-
-                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Host" VerticalAlignment="Center" x:Name="HostLabel" />
-                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="HostField" TextChanged="OnHostChanged"
-                             LostFocus="OnHostLostFocus" Watermark="nas.local or 192.168.1.2" />
-
-                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Port" VerticalAlignment="Center" x:Name="PortLabel" />
-                    <TextBox Grid.Row="3" Grid.Column="1" x:Name="PortField" TextChanged="OnNoticeInputChanged" />
+    <Grid Margin="14">
+        <Border Classes="paperWindow" CornerRadius="20" ClipToBounds="True">
+            <Grid RowDefinitions="Auto,Auto">
+                <!-- Title bar strip: drag to move, close on the right. -->
+                <Grid Grid.Row="0" Height="36" Background="Transparent"
+                      PointerPressed="OnTitleBarPressed" Margin="0,6,10,0">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="CloseButton" Classes="iconButton" Click="OnCancel" Content="✕" />
+                    </StackPanel>
                 </Grid>
 
-                <CheckBox x:Name="TlsToggle" IsCheckedChanged="OnNoticeInputChanged" Content="Use HTTPS" />
-                <CheckBox x:Name="InsecureToggle" Content="Allow self-signed certificate" />
-            </StackPanel>
+                <StackPanel Grid.Row="1" Margin="22,0,22,20" Spacing="12">
+                    <StackPanel Spacing="2">
+                        <TextBlock x:Name="HeaderLabel" Classes="serifTitle" FontSize="22" />
+                        <TextBlock x:Name="EditorSubtitle" Classes="cardHint" />
+                    </StackPanel>
 
-            <Separator />
+                    <!-- Connection -->
+                    <TextBlock x:Name="ConnectionLabel" Classes="microLabel" Margin="4,2,0,-4" />
+                    <Border Classes="paperCard">
+                        <StackPanel>
+                            <Grid ColumnDefinitions="*,Auto" Margin="16,12">
+                                <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,14,0">
+                                    <TextBlock x:Name="TypeLabel" Classes="cardLabel" />
+                                    <TextBlock x:Name="TypeHint" Classes="cardHint" />
+                                </StackPanel>
+                                <Border Grid.Column="1" Classes="segTrack" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="2">
+                                        <RadioButton x:Name="KindQb" Classes="segment" Click="OnKindClicked" />
+                                        <RadioButton x:Name="KindTr" Classes="segment" Click="OnKindClicked" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <Border Height="1" Background="{StaticResource PaperLineSoft}" Margin="16,0" />
+                            <Grid ColumnDefinitions="98,*" Margin="16,12" ColumnSpacing="10">
+                                <TextBlock x:Name="NameLabel" Grid.Column="0" VerticalAlignment="Center"
+                                           FontSize="12.5" Foreground="{StaticResource Ink2}" />
+                                <TextBox x:Name="NameField" Grid.Column="1" />
+                            </Grid>
+                            <Border Height="1" Background="{StaticResource PaperLineSoft}" Margin="16,0" />
+                            <Grid ColumnDefinitions="98,*" Margin="16,12" ColumnSpacing="10">
+                                <TextBlock x:Name="HostLabel" Grid.Column="0" VerticalAlignment="Center"
+                                           FontSize="12.5" Foreground="{StaticResource Ink2}" />
+                                <TextBox x:Name="HostField" Grid.Column="1" Watermark="nas.local or 192.168.1.2"
+                                         TextChanged="OnHostChanged" LostFocus="OnHostLostFocus" />
+                            </Grid>
+                            <Border Height="1" Background="{StaticResource PaperLineSoft}" Margin="16,0" />
+                            <Grid ColumnDefinitions="98,*" Margin="16,12" ColumnSpacing="10">
+                                <TextBlock x:Name="PortLabel" Grid.Column="0" VerticalAlignment="Center"
+                                           FontSize="12.5" Foreground="{StaticResource Ink2}" />
+                                <TextBox x:Name="PortField" Grid.Column="1" Width="120" HorizontalAlignment="Left"
+                                         TextChanged="OnNoticeInputChanged" />
+                            </Grid>
+                            <Border Height="1" Background="{StaticResource PaperLineSoft}" Margin="16,0" />
+                            <Grid ColumnDefinitions="*,Auto" Margin="16,11">
+                                <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,14,0">
+                                    <TextBlock x:Name="TlsLabel" Classes="cardLabel" FontSize="13" />
+                                    <TextBlock x:Name="TlsHint" Classes="cardHint" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" x:Name="TlsToggle" Classes="switch"
+                                          IsCheckedChanged="OnNoticeInputChanged" VerticalAlignment="Center" />
+                            </Grid>
+                            <Border Height="1" Background="{StaticResource PaperLineSoft}" Margin="16,0" />
+                            <Grid ColumnDefinitions="*,Auto" Margin="16,11">
+                                <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,14,0">
+                                    <TextBlock x:Name="InsecureLabel" Classes="cardLabel" FontSize="13" />
+                                    <TextBlock x:Name="InsecureHint" Classes="cardHint" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" x:Name="InsecureToggle" Classes="switch"
+                                          VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
 
-            <!-- Credentials -->
-            <StackPanel Spacing="8">
-                <TextBlock Classes="prefSection" Text="Credentials" x:Name="CredentialsLabel" />
+                    <!-- Credentials -->
+                    <TextBlock x:Name="CredentialsLabel" Classes="microLabel" Margin="4,2,0,-4" />
+                    <Border Classes="paperCard">
+                        <StackPanel>
+                            <Grid ColumnDefinitions="98,*" Margin="16,12" ColumnSpacing="10">
+                                <TextBlock x:Name="UserLabel" Grid.Column="0" VerticalAlignment="Center"
+                                           FontSize="12.5" Foreground="{StaticResource Ink2}" />
+                                <TextBox x:Name="UserField" Grid.Column="1" TextChanged="OnNoticeInputChanged" />
+                            </Grid>
+                            <Border Height="1" Background="{StaticResource PaperLineSoft}" Margin="16,0" />
+                            <Grid ColumnDefinitions="98,*" Margin="16,12" ColumnSpacing="10">
+                                <TextBlock x:Name="PasswordLabel" Grid.Column="0" VerticalAlignment="Center"
+                                           FontSize="12.5" Foreground="{StaticResource Ink2}" />
+                                <TextBox x:Name="PasswordField" Grid.Column="1" PasswordChar="•"
+                                         TextChanged="OnNoticeInputChanged" />
+                            </Grid>
+                            <Border Height="1" Background="{StaticResource PaperLineSoft}" Margin="16,0" />
+                            <Grid ColumnDefinitions="*,Auto" Margin="16,11">
+                                <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,14,0">
+                                    <TextBlock x:Name="EnabledLabel" Classes="cardLabel" FontSize="13" />
+                                    <TextBlock x:Name="EnabledHint" Classes="cardHint" />
+                                </StackPanel>
+                                <CheckBox Grid.Column="1" x:Name="EnabledToggle" Classes="switch"
+                                          VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
 
-                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto"
-                      ColumnSpacing="10" RowSpacing="8">
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="User name" VerticalAlignment="Center"
-                               x:Name="UserLabel" />
-                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="UserField" TextChanged="OnNoticeInputChanged" />
+                    <Border x:Name="NoticeCard" Classes="amberNotice" IsVisible="False">
+                        <TextBlock x:Name="NoticeText" FontSize="12" Foreground="#6B4A0C" TextWrapping="Wrap" />
+                    </Border>
 
-                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Password" VerticalAlignment="Center"
-                               x:Name="PasswordLabel" />
-                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="PasswordField" TextChanged="OnNoticeInputChanged"
-                             PasswordChar="•" />
-                </Grid>
-
-                <CheckBox x:Name="EnabledToggle" Content="Enabled" />
-            </StackPanel>
-
-            <TextBlock x:Name="NoticeText" Classes="prefHint" IsVisible="False" />
-            <TextBlock x:Name="MessageText" FontSize="12" TextWrapping="Wrap" IsVisible="False" />
-
-            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-                <Button x:Name="TestButton" Classes="actionButton" Click="OnTest" />
-                <Panel Width="8" />
-                <Button x:Name="CancelButton" Classes="actionButton" Click="OnCancel" />
-                <Button x:Name="SaveButton" Classes="actionButton accent" Click="OnSave" />
-            </StackPanel>
-        </StackPanel>
-    </ScrollViewer>
+                    <!-- Footer: test on the left, inline result, cancel / save right. -->
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="0,4,0,0">
+                        <Button x:Name="TestButton" Grid.Column="0" Classes="pill sm" Click="OnTest" />
+                        <TextBlock x:Name="MessageText" Grid.Column="1" FontSize="12" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" IsVisible="False" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                            <Button x:Name="CancelButton" Classes="pill ghost sm" Click="OnCancel" />
+                            <Button x:Name="SaveButton" Classes="pill primary sm" Click="OnSave" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
 </Window>

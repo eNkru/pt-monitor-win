@@ -3,111 +3,339 @@
         xmlns:v="using:PTMonitor.App.Views"
         x:Class="PTMonitor.App.Views.PreferencesWindow"
         Title="PT Monitor Preferences"
-        Width="600" Height="560"
-        MinWidth="480" MinHeight="380"
+        SystemDecorations="None"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        TransparencyBackgroundFallback="#FFF6F4EC"
+        Foreground="{StaticResource Ink}"
+        Width="852" Height="672"
+        MinWidth="752" MinHeight="592"
         CanResize="True"
         WindowStartupLocation="CenterScreen">
 
-    <ScrollViewer>
-        <StackPanel Margin="20" Spacing="18">
+    <Grid Margin="16">
+        <!-- Paper shell: rounded, clipped, soft shadow. -->
+        <Border Classes="paperWindow" CornerRadius="22" ClipToBounds="True">
+            <Grid ColumnDefinitions="208,*">
 
-            <!-- Servers -->
-            <StackPanel Spacing="8">
-                <TextBlock Classes="prefSection" Text="Servers" x:Name="ServersLabel" />
+                <!-- ============ Left rail ============ -->
+                <Border Grid.Column="0" Background="{StaticResource PaperSoft}"
+                        BorderBrush="{StaticResource PaperLineSoft}" BorderThickness="0,0,1,0"
+                        Padding="14,22,14,16">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <StackPanel Grid.Row="0" Spacing="4">
+                            <StackPanel Orientation="Horizontal" Spacing="11" Margin="8,0,0,18">
+                                <Border Classes="brandMark" Width="38" Height="38">
+                                    <Grid>
+                                        <TextBlock Text="PT" FontFamily="{StaticResource MonoFont}" FontSize="12"
+                                                   FontWeight="Bold" Foreground="#FAF9F5"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Margin="0,0,0,2" />
+                                        <Border Classes="brandBar" />
+                                    </Grid>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center" Spacing="1">
+                                    <TextBlock Classes="serifTitle" Text="PT Monitor" FontSize="19" />
+                                    <TextBlock x:Name="RailSubtitle" FontSize="11"
+                                               Foreground="{StaticResource InkSecondary}" />
+                                </StackPanel>
+                            </StackPanel>
 
-                <TextBlock Classes="prefHint" x:Name="EmptyHelp"
-                           Text="No servers configured. Add a qBittorrent or Transmission server to start monitoring." />
+                            <Button x:Name="NavGeneral" Classes="navItem" Click="OnNavGeneral">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="◐" FontSize="14" Width="18" TextAlignment="Center"
+                                               Foreground="{StaticResource InkSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="NavGeneralLabel" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavDisplays" Classes="navItem" Click="OnNavDisplays">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="▣" FontSize="13" Width="18" TextAlignment="Center"
+                                               Foreground="{StaticResource InkSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="NavDisplaysLabel" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavServers" Classes="navItem" Click="OnNavServers">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="▤" FontSize="13" Width="18" TextAlignment="Center"
+                                               Foreground="{StaticResource InkSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="NavServersLabel" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavAbout" Classes="navItem" Click="OnNavAbout">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <TextBlock Text="ⓘ" FontSize="13" Width="18" TextAlignment="Center"
+                                               Foreground="{StaticResource InkSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="NavAboutLabel" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
 
-                <Border x:Name="SecretsWarning" IsVisible="False" Background="#FFF4E5"
-                        BorderBrush="#E0A030" BorderThickness="1" CornerRadius="4" Padding="10,8">
-                    <TextBlock x:Name="SecretsWarningText" TextWrapping="Wrap" Foreground="#7A4E00" />
+                        <StackPanel Grid.Row="2" Spacing="12">
+                            <Button x:Name="ResetPageButton" Classes="pill sm" Click="OnResetPage"
+                                    HorizontalAlignment="Stretch" />
+                            <StackPanel Orientation="Horizontal" Spacing="7" Margin="6,0,0,0">
+                                <Ellipse Width="6" Height="6" Fill="{StaticResource Ok}" VerticalAlignment="Center" />
+                                <TextBlock x:Name="LiveLabel" FontSize="11.5"
+                                           Foreground="{StaticResource InkSecondary}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
                 </Border>
 
-                <ListBox x:Name="ServerList" MinHeight="120" MaxHeight="240">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="v:ServerRowItem">
-                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4" ColumnSpacing="10">
-                                <CheckBox Grid.Column="0" IsChecked="{Binding IsEnabled}" CommandParameter="{Binding}"
-                                          Click="OnToggleServer" ToolTip.Tip="Enable or disable this server" />
-                                <StackPanel Grid.Column="1" Spacing="1">
-                                    <TextBlock Text="{Binding DisplayName}" FontWeight="Medium"
-                                               TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding Endpoint}" Classes="prefHint" FontSize="11"
-                                               TextTrimming="CharacterEllipsis"
-                                               ToolTip.Tip="{Binding Endpoint}" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
-                                    <Button Classes="actionButton" Content="Edit" Click="OnEditServer"
-                                            CommandParameter="{Binding}" />
-                                    <Button Classes="actionButton danger" Content="Delete" Click="OnDeleteServer"
-                                            CommandParameter="{Binding}" />
-                                </StackPanel>
-                            </Grid>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
+                <!-- ============ Right pane ============ -->
+                <Grid Grid.Column="1" RowDefinitions="Auto,*">
+                    <!-- Title bar strip: drag to move, min / close on the right. -->
+                    <Grid Grid.Row="0" x:Name="TitleBar" Height="42" Background="Transparent"
+                          PointerPressed="OnTitleBarPressed" Margin="0,8,12,0">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="2">
+                            <Button x:Name="MinButton" Classes="iconButton" Click="OnMinimize" Content="—" />
+                            <Button x:Name="CloseButton" Classes="iconButton" Click="OnClose" Content="✕" />
+                        </StackPanel>
+                    </Grid>
 
-                <Button Classes="actionButton accent" Content="Add Server…" HorizontalAlignment="Left"
-                        Click="OnAddServer" x:Name="AddServerButton" />
-            </StackPanel>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <Grid Margin="30,2,30,24">
 
-            <Separator />
+                            <!-- ============ Page 1: General ============ -->
+                            <StackPanel x:Name="PageGeneral" Spacing="0">
+                                <TextBlock x:Name="GeneralEyebrow" Classes="microLabel" />
+                                <TextBlock x:Name="GeneralTitle" Classes="serifTitle" FontSize="30" Margin="0,4,0,0" />
+                                <TextBlock x:Name="GeneralSubtitle" Classes="cardHint" Margin="0,4,0,0" />
+                                <Border Height="1" Background="{StaticResource PaperLineSoft}" Margin="0,16,0,16" />
 
-            <!-- Updates -->
-            <StackPanel Spacing="8">
-                <TextBlock Classes="prefSection" Text="Updates" x:Name="UpdatesLabel" />
-                <StackPanel Spacing="6">
-                    <TextBlock Classes="prefHint" x:Name="PollLabel" />
-                    <NumericUpDown x:Name="PollInterval" Minimum="1" Maximum="60" Increment="1"
-                                   ValueChanged="OnPollIntervalChanged" Width="140" HorizontalAlignment="Left" />
-                </StackPanel>
-            </StackPanel>
+                                <Border Classes="paperCard">
+                                    <StackPanel>
+                                        <Grid ColumnDefinitions="*,Auto" Margin="16,13">
+                                            <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,14,0">
+                                                <TextBlock x:Name="LanguageLabel" Classes="cardLabel" />
+                                                <TextBlock x:Name="LanguageHint" Classes="cardHint" />
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Classes="segTrack" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                                    <RadioButton x:Name="LangSystem" Classes="segment" Click="OnLanguageClicked" />
+                                                    <RadioButton x:Name="LangEnglish" Classes="segment" Click="OnLanguageClicked" />
+                                                    <RadioButton x:Name="LangChinese" Classes="segment" Click="OnLanguageClicked" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                        <Border Height="1" Background="{StaticResource PaperLineSoft}" Margin="16,0" />
+                                        <Grid ColumnDefinitions="*,Auto" Margin="16,13">
+                                            <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,14,0">
+                                                <TextBlock x:Name="PollLabel" Classes="cardLabel" />
+                                                <TextBlock x:Name="PollHint" Classes="cardHint" />
+                                            </StackPanel>
+                                            <NumericUpDown Grid.Column="1" x:Name="PollInterval" Minimum="1" Maximum="60"
+                                                           Increment="1" Width="132" ValueChanged="OnPollIntervalChanged"
+                                                           VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Border Height="1" Background="{StaticResource PaperLineSoft}" Margin="16,0" />
+                                        <Grid ColumnDefinitions="*,Auto" Margin="16,13">
+                                            <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,14,0">
+                                                <TextBlock x:Name="TrayTipLabel" Classes="cardLabel" />
+                                                <TextBlock x:Name="TrayTipHint" Classes="cardHint" />
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="1" x:Name="ShowSpeedsToggle" Classes="switch"
+                                                      Click="OnShowSpeedsToggled" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
 
-            <Separator />
+                            <!-- ============ Page 2: Displays ============ -->
+                            <StackPanel x:Name="PageDisplays" IsVisible="False" Spacing="0">
+                                <TextBlock x:Name="DisplaysEyebrow" Classes="microLabel" />
+                                <TextBlock x:Name="DisplaysTitle" Classes="serifTitle" FontSize="30" Margin="0,4,0,0" />
+                                <TextBlock x:Name="DisplaysSubtitle" Classes="cardHint" Margin="0,4,0,0" />
+                                <Border Height="1" Background="{StaticResource PaperLineSoft}" Margin="0,16,0,16" />
 
-            <!-- Displays -->
-            <StackPanel Spacing="8">
-                <TextBlock Classes="prefSection" Text="Displays" x:Name="DisplaysLabel" />
-                <CheckBox x:Name="ShowSpeedsToggle" Click="OnShowSpeedsToggled" />
-                <CheckBox x:Name="FloatingSpeedsToggle" Click="OnFloatingSpeedsToggled" />
-                <CheckBox x:Name="DesktopWidgetToggle" Click="OnDesktopWidgetToggled" />
+                                <!-- Live preview stage: the actual island materials. -->
+                                <Border Height="136" CornerRadius="18" ClipToBounds="True"
+                                        BorderBrush="{StaticResource PaperLine}" BorderThickness="1">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                            <GradientStop Color="#1B3A42" Offset="0" />
+                                            <GradientStop Color="#2B3B34" Offset="0.5" />
+                                            <GradientStop Color="#46382B" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Grid>
+                                        <StackPanel Orientation="Horizontal" Spacing="22"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Border x:Name="PreviewChip" Classes="islandChip" CornerRadius="999"
+                                                    Padding="18,11">
+                                                <TextBlock x:Name="PreviewChipText" Classes="islandValue" FontSize="12.5" />
+                                            </Border>
+                                            <Border x:Name="PreviewWidget" Classes="islandCard" Width="118" Height="78"
+                                                    CornerRadius="16" Padding="11,9">
+                                                <Grid RowDefinitions="Auto,*,Auto">
+                                                    <StackPanel>
+                                                        <TextBlock x:Name="PreviewWidgetDown" Classes="islandValue" FontSize="11" />
+                                                        <TextBlock x:Name="PreviewWidgetUp" Classes="islandValue" FontSize="11" />
+                                                    </StackPanel>
+                                                    <Border Grid.Row="2" Classes="islandPill" Height="18" Padding="7,0"
+                                                            HorizontalAlignment="Left">
+                                                        <TextBlock x:Name="PreviewWidgetStatus" FontSize="9"
+                                                                   Foreground="{StaticResource OnIsland2}" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock x:Name="PreviewTag" Classes="microLabel" FontSize="9.5"
+                                                   Foreground="#9EFFFFFF" Margin="14,0,0,11"
+                                                   HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+                                    </Grid>
+                                </Border>
 
-                <StackPanel Spacing="4" Margin="0,4,0,0">
-                    <TextBlock x:Name="FloatingDisplayLabel" />
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                        <RadioButton x:Name="FloatingNumbers" Classes="prefSegment" Click="OnFloatingDisplayClicked" />
-                        <RadioButton x:Name="FloatingGraph" Classes="prefSegment" Click="OnFloatingDisplayClicked" />
-                    </StackPanel>
-                </StackPanel>
-            </StackPanel>
+                                <TextBlock x:Name="ChipSectionTitle" Classes="microLabel" Margin="4,18,0,7" />
+                                <Border Classes="paperCard">
+                                    <StackPanel>
+                                        <Grid ColumnDefinitions="*,Auto" Margin="16,13">
+                                            <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,14,0">
+                                                <TextBlock x:Name="ChipToggleLabel" Classes="cardLabel" />
+                                                <TextBlock x:Name="ChipToggleHint" Classes="cardHint" />
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="1" x:Name="FloatingSpeedsToggle" Classes="switch"
+                                                      Click="OnFloatingSpeedsToggled" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Border Height="1" Background="{StaticResource PaperLineSoft}" Margin="16,0" />
+                                        <Grid ColumnDefinitions="*,Auto" Margin="16,13">
+                                            <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,14,0">
+                                                <TextBlock x:Name="FloatingDisplayLabel" Classes="cardLabel" />
+                                                <TextBlock x:Name="FloatingDisplayHint" Classes="cardHint" />
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Classes="segTrack" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                                    <RadioButton x:Name="FloatingNumbers" Classes="segment" Click="OnFloatingDisplayClicked" />
+                                                    <RadioButton x:Name="FloatingGraph" Classes="segment" Click="OnFloatingDisplayClicked" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
 
-            <Separator />
+                                <TextBlock x:Name="WidgetSectionTitle" Classes="microLabel" Margin="4,16,0,7" />
+                                <Border Classes="paperCard">
+                                    <Grid ColumnDefinitions="*,Auto" Margin="16,13">
+                                        <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,14,0">
+                                            <TextBlock x:Name="DesktopWidgetLabel" Classes="cardLabel" />
+                                            <TextBlock x:Name="DesktopWidgetHint" Classes="cardHint" />
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" x:Name="DesktopWidgetToggle" Classes="switch"
+                                                  Click="OnDesktopWidgetToggled" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
 
-            <!-- Panel -->
-            <StackPanel Spacing="8">
-                <TextBlock Classes="prefSection" Text="Panel" x:Name="PanelSectionLabel" />
-                <StackPanel Spacing="4">
-                    <TextBlock x:Name="ListModeLabel" />
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                        <RadioButton x:Name="ModeAll" Classes="prefSegment" Click="OnListModeClicked" />
-                        <RadioButton x:Name="ModeDown" Classes="prefSegment" Click="OnListModeClicked" />
-                        <RadioButton x:Name="ModeUp" Classes="prefSegment" Click="OnListModeClicked" />
-                        <RadioButton x:Name="ModeActive" Classes="prefSegment" Click="OnListModeClicked" />
-                    </StackPanel>
-                </StackPanel>
-            </StackPanel>
+                                <TextBlock x:Name="PanelSectionLabel" Classes="microLabel" Margin="4,16,0,7" />
+                                <Border Classes="paperCard">
+                                    <Grid ColumnDefinitions="*,Auto" Margin="16,13">
+                                        <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,14,0">
+                                            <TextBlock x:Name="ListModeLabel" Classes="cardLabel" />
+                                            <TextBlock x:Name="ListModeHint" Classes="cardHint" />
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Classes="segTrack" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <RadioButton x:Name="ModeAll" Classes="segment" Click="OnListModeClicked" />
+                                                <RadioButton x:Name="ModeDown" Classes="segment" Click="OnListModeClicked" />
+                                                <RadioButton x:Name="ModeUp" Classes="segment" Click="OnListModeClicked" />
+                                                <RadioButton x:Name="ModeActive" Classes="segment" Click="OnListModeClicked" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
 
-            <Separator />
+                            <!-- ============ Page 3: Servers ============ -->
+                            <StackPanel x:Name="PageServers" IsVisible="False" Spacing="0">
+                                <TextBlock x:Name="ServersEyebrow" Classes="microLabel" />
+                                <TextBlock x:Name="ServersTitle" Classes="serifTitle" FontSize="30" Margin="0,4,0,0" />
+                                <TextBlock x:Name="ServersSubtitle" Classes="cardHint" Margin="0,4,0,0" />
+                                <Border Height="1" Background="{StaticResource PaperLineSoft}" Margin="0,16,0,16" />
 
-            <!-- General -->
-            <StackPanel Spacing="8">
-                <TextBlock Classes="prefSection" Text="General" x:Name="GeneralLabel" />
-                <StackPanel Spacing="4">
-                    <TextBlock x:Name="LanguageLabel" />
-                    <ComboBox x:Name="LanguagePicker" Width="220" HorizontalAlignment="Left"
-                              SelectionChanged="OnLanguageChanged" />
-                </StackPanel>
-            </StackPanel>
-        </StackPanel>
-    </ScrollViewer>
+                                <Border Classes="amberNotice" Margin="0,0,0,12" x:Name="SecretsWarning" IsVisible="False">
+                                    <TextBlock x:Name="SecretsWarningText" TextWrapping="Wrap" FontSize="12"
+                                               Foreground="#6B4A0C" />
+                                </Border>
+
+                                <TextBlock x:Name="EmptyHelp" Classes="cardHint" Margin="4,0,0,12" />
+
+                                <Border x:Name="ServerListCard" Classes="paperCard" Margin="0,0,0,12">
+                                    <ItemsControl x:Name="ServerList">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="v:ServerRowItem">
+                                                <Border BorderBrush="{StaticResource PaperLineSoft}"
+                                                        BorderThickness="0,0,0,1" Padding="14,10,10,10">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                                        <CheckBox Grid.Column="0" Classes="switch"
+                                                                  IsChecked="{Binding IsEnabled}"
+                                                                  CommandParameter="{Binding}"
+                                                                  Click="OnToggleServer"
+                                                                  ToolTip.Tip="{Binding ToggleTip}"
+                                                                  AutomationProperties.Name="{Binding ToggleTip}"
+                                                                  VerticalAlignment="Center" />
+                                                        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
+                                                                       FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Text="{Binding Endpoint}"
+                                                                       FontFamily="{StaticResource MonoFont}"
+                                                                       FontSize="11" Foreground="{StaticResource InkSecondary}"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       ToolTip.Tip="{Binding Endpoint}" />
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2"
+                                                                    VerticalAlignment="Center">
+                                                            <Button Classes="iconButton" Content="✎"
+                                                                    Click="OnEditServer"
+                                                                    CommandParameter="{Binding}"
+                                                                    ToolTip.Tip="{Binding EditTip}"
+                                                                    AutomationProperties.Name="{Binding EditTip}" />
+                                                            <Button Classes="iconButton danger" Content="✕"
+                                                                    Click="OnDeleteServer"
+                                                                    CommandParameter="{Binding}"
+                                                                    ToolTip.Tip="{Binding DeleteTip}"
+                                                                    AutomationProperties.Name="{Binding DeleteTip}" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+
+                                <Button x:Name="AddServerButton" Classes="pill primary" Click="OnAddServer"
+                                        HorizontalAlignment="Left" />
+                            </StackPanel>
+
+                            <!-- ============ Page 4: About ============ -->
+                            <StackPanel x:Name="PageAbout" IsVisible="False" Spacing="0">
+                                <TextBlock x:Name="AboutEyebrow" Classes="microLabel" />
+                                <TextBlock x:Name="AboutTitle" Classes="serifTitle" FontSize="30" Margin="0,4,0,0" />
+                                <TextBlock x:Name="AboutSubtitle" Classes="cardHint" Margin="0,4,0,0" />
+                                <Border Height="1" Background="{StaticResource PaperLineSoft}" Margin="0,16,0,16" />
+
+                                <Border Classes="paperCard">
+                                    <StackPanel>
+                                        <Grid ColumnDefinitions="*,Auto" Margin="16,13">
+                                            <TextBlock x:Name="VersionLabel" Classes="cardLabel" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="VersionValue" Grid.Column="1" Classes="rateMono" FontSize="12.5"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                        <Border Height="1" Background="{StaticResource PaperLineSoft}" Margin="16,0" />
+                                        <TextBlock x:Name="PrivacyText" Classes="cardHint" Margin="16,13" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Button x:Name="RepoButton" Classes="pill" Click="OnOpenRepo"
+                                        HorizontalAlignment="Left" Margin="0,14,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Bottom-right resize grip (borderless window). -->
+        <Border x:Name="ResizeGrip" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Background="Transparent" PointerPressed="OnResizeGripPressed" />
+    </Grid>
 </Window>

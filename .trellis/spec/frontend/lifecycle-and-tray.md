@@ -57,7 +57,7 @@ AppServices.Initialize();
 | `Escape` / `Cancel` | `HidePanel()` |
 | Click on the floating chip | nothing — the chip is a drag handle, not a panel toggle |
 | Double-click the floating chip | open the first enabled server's web console in the default browser (`OpenFirstServerWebConsole`) |
-| Right-click the floating chip | context menu: one entry per enabled server (each opens that server's web console) / hide the chip / quit |
+| Right-click the floating chip | paper context menu: one entry per enabled server (each opens that server's web console) / Preferences… / hide the chip / quit |
 | X / `Close()` on a window | the window closes; the process stays in the tray (`OnExplicitShutdown`). `PreferencesWindow` clears its cached reference via its `Closed` handler. The panel has no close button (borderless) — it hides on deactivate/Esc. |
 | Tray menu → Quit | `Quit()` |
 
@@ -124,34 +124,71 @@ leaked timer keeps the panel alive and updates a header nobody sees.
 
 ## Floating speed chip
 
-`FloatingSpeedWindow` is the optional always-on-top **TV-screen** chip
+`FloatingSpeedWindow` is the optional always-on-top **island capsule**
 (`Topmost`, `ShowActivated=False`, `SystemDecorations=None`,
-`ShowInTaskbar=False`, `SizeToContent`), created and cached by `AppServices`.
-The body is **opaque** (`#FF202023`) — a translucent chip would wash the rates
-out over a busy desktop — but the window paints nothing
+`ShowInTaskbar=False`, fixed envelope size set from code), created and cached
+by `AppServices`.
+The body is **opaque** black (`IslandBg` `#0A0A0B`) — a translucent chip would
+wash the rates out over a busy desktop — but the window paints nothing
 (`Background="Transparent"` + `TransparencyLevelHint="Transparent"`), so the
-four corners outside the rounded screen are see-through instead of showing a
-square window background. A per-pixel alpha window costs an alpha composition layer
-every frame; that is accepted here because the round shape *is* the design, and
-it remains a compact badge (96 × 68 px body).
+corners outside the rounded shape are see-through instead of showing a square
+window background. A per-pixel alpha window costs an alpha composition layer
+every frame; that is accepted here because the capsule shape *is* the design.
 
-- **Shape**: a little TV screen — a `Border` with a generous `CornerRadius`
-  (rounded, **not** a circle) and a darker inner `Border` as the screen inside
-  the bezel; both carry `ClipToBounds="True"`, which is what cuts the graph to
-  the screen. The window is 4 px larger than the body and is clipped to the
-  rounded shape by a Win32 **window region**
-  (`Services/WindowShape.ApplyRoundedRect`): Avalonia 11 does no per-pixel hit
-  testing on Win32, so without the region the transparent corners would
-  swallow clicks meant for the window underneath. The region is applied on open
-  and on `ScalingChanged` (it is in device pixels) and is drawn one pixel
-  larger than the body, because a region's edge is aliased and must not cut
-  the body's antialiased edge. If it cannot be applied the chip is simply a
-  rectangle — never broken. `TransparencyBackgroundFallback` is the bezel
-  colour so a platform without per-pixel alpha degrades to the old opaque look
-  instead of a white square.
-- **Foreground**: the numbers and arrows set an explicit light colour in the
-  style. The body is a fixed dark fill, so the text must not follow the OS
-  theme — dark-on-dark in light mode would vanish.
+- **Shape**: a `Border.islandChip` inside a fixed transparent **envelope
+  window**; no bezel, no inner screen, no shadow, no decorative dots. The
+  envelope is `max(Graph, rest, hover)` + 2 px margin, measured by
+  `RecomputeEnvelope()` (`MeasureNumbers` unconstrained — rate rows measured with
+  the widest rate form swapped in (`1023` + `B/s`) so live value updates never
+  change the rest width; hover breakdown measured with `HoverPanel` shown for
+  that synchronous measure only). The island Border is horizontally centred and
+  top-anchored (`Margin="0,2,0,0"`) inside the envelope, and only its
+  `Width`/`Height`/`CornerRadius` animate — the OS window never resizes or moves
+  during the spring, which is what keeps the morph smooth. Numbers rest is a
+  pill (`radius = height / 2`); Graph is a 340×138 body (content box 338×136)
+  with radius 30; hover is 310-ish × content with radius 32. A 16 ms
+  `DispatcherTimer` integrates a semi-implicit spring per dimension
+  (`SpringWidth = 520`, `SpringHeight = 360` so height lags, `SpringRadius =
+  520`; ζ = 0.62 expanding with ~8 % overshoot, ζ = 0.92 shrinking flat and
+  faster); reversal interrupts damp the velocity to 35 %. The saved position
+  (`FloatingPositionX/Y`) is the **rest capsule's screen top-left** in device
+  px (`_anchorX/_anchorY`); the envelope window is placed at
+  `anchor − ((envW + 4 − restW) / 2) * scaling` in X and `anchor − 2 * scaling`
+  in Y, clamped inside the work area as a whole envelope. Drag recomputes the
+  anchor from the window position (`CaptureAnchorFromWindow`). `OnOpened` snaps
+  and then re-measures once in a `DispatcherPriority.Loaded` post (font metrics
+  can be incomplete at `Opened`, which used to leave the startup size wrong
+  until the first hover); animation is only enabled after that post (`_ready`).
+- **Region**: the window is clipped to the island's rounded shape by a Win32
+  **window region** (`Services/WindowShape.ApplyRoundedRect(hwnd, left, top,
+  width, height, radius)`, device pixels with a 1 px slack): Avalonia 11 does no
+  per-pixel hit testing on Win32, so without the region the transparent corners
+  would swallow clicks meant for the window underneath. `ApplyShape()` places
+  the region at the island's offset inside the envelope from the animator's
+  live size/radius. When the spring starts, `WindowShape.ClearRegion` clears the
+  region (whole envelope window takes hits and draws) so spring overshoot is
+  never clipped; the exact region is restored when the spring settles, on snap
+  targets, on envelope/language changes and on `ScalingChanged`. If shaping
+  cannot be applied the chip is simply a rectangle — never broken.
+  `TransparencyBackgroundFallback` is the body colour so a platform without
+  per-pixel alpha degrades to an opaque card instead of a white square.
+- **Foreground**: the Window sets `Foreground = OnIsland`; the styles carry
+  explicit light colours (island text tiers `.93 / .65 / .45`, arrows
+  `DownAccent #5AD98C` / `UpAccent #F0A85E`). The body is a fixed dark fill, so
+  the text must not follow the OS theme — dark-on-dark would vanish.
+- **Hover breakdown** (Numbers mode): `Chip.PointerEntered` shows the
+  `HoverPanel` (one line per enabled server with compact rates plus the gesture
+  hint, built in code from `AppServices.UpdateFloatingRates` →
+  `ShowServers(ChipServerLine)`; `StackPanel.islandHover` fades Opacity 0→1 over
+  160 ms) and re-targets the spring. `PointerExited` does **not** collapse
+  directly: it starts a 150 ms `_collapseTimer` (unless pressing/dragging), and
+  the tick checks `IsCursorOverChip()` — the OS cursor (`DesktopLayer.
+  CursorPosition`) against the chip's current screen rect, falling back to
+  `Chip.IsPointerOver` off Windows. Avalonia's pointer-over state goes stale
+  while the window is resized/repositioned under a stationary cursor during the
+  morph, so trusting it (or raw exit events / child exits) makes the chip
+  flicker open and closed. `PointerEntered` stops the grace timer. Graph mode
+  never expands. There is no tooltip — the hint line replaces it.
 
 - `SyncFloatingWindow()` (called from the constructor and every
   `Settings.Changed`) shows/hides it to match `Settings.ShowFloatingSpeeds`,
@@ -159,14 +196,21 @@ it remains a compact badge (96 × 68 px body).
 - `UpdateTray()` refreshes the numeric rates on every poll. The ticker is only
   needed for graph mode, because `StatusesChanged` is suppressed when the rates
   are unchanged — without sampling the line would stop rolling.
-- Display modes (`FloatingDisplayMode`): `Numbers` — `↓ rate` / `↑ rate` with
-  `—` when `Aggregate.OnlineServers == 0`, laid out as one block centred on
-  the screen; `Graph` —
-  `SpeedGraph`, a custom control that draws two overlaid series (download
-  green `#35C46F`, upload orange `#F2994A`) over the last 60 one-second
-  samples, scaled to the peak of the visible window. The plot fills the
-  screen and the current rates are pinned to the **top-left corner** (the
-  rounded shape has a real corner there). No assets, no chart library.
+- Display modes (`FloatingDisplayMode`): `Numbers` — two rate rows (`value`
+  mono 21 + small `unit`, `ByteRateFormatter.Rate` split by
+  `Services/RateParts.Split`) with `—` when `Aggregate.OnlineServers == 0`;
+  `Graph` — `SpeedGraph`, a custom control that draws two overlaid smooth
+  series (download `#5AD98C` solid with an area fill, upload `#F0A85E` dashed,
+  Catmull-Rom → cubic Bezier with control points clamped inside the plot) over
+  the last 60 one-second samples. The plotted trace is a heartbeat-monitor
+  style transform of the raw samples: asymmetric EMA on push (rise 0.55 / fall
+  0.16) so a burst rises promptly and tapers like an ECG pulse, and a slowly
+  decaying peak tracker (`peak = max(peak * 0.95, maxStored, 1)` per sample) so
+  one spike never rescales the whole visible history in one frame; the readouts
+  still show the exact rates. Plot area has a 6 px top inset. The plot fills the capsule, the
+  current rates sit in the top corners as plain text over a top readability
+  gradient (no `OutlinedText`, no opaque plates), and `60s ago` / `now` labels
+  sit along the bottom. No assets, no chart library.
 - Gesture: a drag (crossing the 4 px threshold) calls `BeginMoveDrag` and
   saves the position; **a single click does nothing** — the chip no longer
   opens the panel. **A double left-click** (two clicks in the same spot within
@@ -177,19 +221,21 @@ it remains a compact badge (96 × 68 px body).
   (timestamp + distance), **not** by the platform's double-click message: the
   chip captures the pointer while it is pressed, so the native message cannot
   be relied on. A drag resets the click pair. The chip `Border` sets a
-  non-null `Background` (the `floatingChip` fill) as its hit-test surface — a
+  non-null `Background` (the `islandChip` fill) as its hit-test surface — a
   `Border`/`Grid` with a null background does not receive pointer events in
   its empty areas, so without it only the digits would be draggable.
 - Cursor: the **system hand cursor** (`new Cursor(StandardCursorType.Hand)`).
   The app draws no cursor of its own — `Services/CursorFactory.cs` and the
   hand-drawn open hand were removed on purpose (the user asked for the system
   cursor). Do not reintroduce a drawn cursor asset.
-- Right-click opens a `ContextMenu` on the chip with one **top-level entry per
-  enabled server** — the server's display name, opening that server's own
-  `ServerConfig.WebUiUri()` through `Services/UrlLauncher` — followed by
-  **hide the floating speed window**
+- Right-click opens a paper-styled `ContextMenu` on the chip with one
+  **top-level entry per enabled server** — the server's display name, opening
+  that server's own `ServerConfig.WebUiUri()` through `Services/UrlLauncher` —
+  then a divider (only when a server entry exists), **Preferences…**
+  (`AppServices.ShowPreferences()`), **hide the floating speed window**
   (`Settings.SetShowFloatingSpeeds(false)` — persisted, so the chip stays
-  hidden across restarts; the tray toggle brings it back) and **quit** (`Quit()`).
+  hidden across restarts; the tray toggle brings it back), a divider and
+  **quit** (`Quit()`).
   There is no *Open web UI* parent item: the entries are flat, built in
   code-behind by `Services/WebConsoleMenu.Build()` because they follow the
   configuration and the language. Do not nest them under a parent — `Click`
@@ -213,14 +259,14 @@ untouched by it.
   a status line — one **dot plus one number** (`L10n.WidgetStatus`: `Not
   configured` / `%lld active` / `%lld/%lld online`, one templated key and never
   glued fragments). The dot colour is a decision made in code-behind
-  (`#B3FFFFFF` neutral, `#2D7D46` success, `#E5484D` danger), so the `widgetDot`
-  style carries only the look. The server count is **enabled servers only**
+  (`#73FFFFFF` neutral, `#5AD98C` online, `#FF6B61` danger) set on the
+  `StatusDot` `Ellipse`, so the style carries only the look. The server count is **enabled servers only**
   (`Settings.Servers.Count(s => IsEnabled)`): a disabled server is never
   contacted, so counting it would pin the line to `M/N online` forever.
   Aggregate only: the widget does not need the torrent list, so
   `MonitorStore.ListDemand` stays driven by the panel alone.
 - **The header is hover-only.** Row 0 holds the product name and the lock
-  control, keeps its **height at all times** (the card is 300 × 176 and the
+  control, keeps its **height at all times** (the window is 304 × 152 and the
   placement math assumes it), and only its `Opacity` moves: a `DoubleTransition`
   (160 ms, `CubicEaseOut`) fades it in on `Card.PointerEntered` and out 250 ms
   after `Card.PointerExited`. A `Transition` animates from the *current* value,
@@ -237,12 +283,12 @@ untouched by it.
     then `ClearValue(Animatable.TransitionsProperty)`), so a re-shown card never
     opens with a visible header. `Avalonia.Animation` is what supplies
     `Animatable`.
-- **Surface:** a softly rounded, translucent dark panel with a subtle border
-  and shadow gives the rates predictable contrast over varied wallpapers while
-  still showing the desktop through it. The window remains per-pixel alpha
+- **Surface:** the same opaque black island material as the chip
+  (`Border.islandCard`, radius 30, 1 px `IslandLine` hairline) at 300 × 148
+  logical px inside a 2 px margin. No translucent mask, no per-glyph outline,
+  no shadow. The window remains per-pixel alpha
   (`TransparencyLevelHint="Transparent"`); the content Grid keeps a transparent
-  hit-test surface so blank areas still drag. Rate text uses larger glyphs;
-  outlined text remains for small header and graph labels.
+  hit-test surface so blank areas still drag.
 - **Desktop layer** (`Services/DesktopLayer.cs`): the card is **pinned in the
   z-order directly above the desktop** — `SetWindowPos(hwnd, host, …)` with
   the shell's `Progman` (or the `WorkerW` that owns the icons) as the window to
@@ -271,8 +317,9 @@ untouched by it.
   hiding the header never hides the capability. The lock is checked before the
   drag starts, so a locked card cannot be moved.
 - **Gestures**: double-click (hand-rolled, like the chip) opens the first
-  enabled server's web console; right-click opens a menu built in code with
-  one flat entry per enabled server, then lock or unlock / hide / quit.
+  enabled server's web console; right-click opens a paper-styled menu built in
+  code with one flat entry per enabled server, divider (if any server entry),
+  Preferences…, lock or unlock, hide, divider, quit.
 - The 1 s sample ticker is **shared** with the chip (`SyncTicker`): it runs
   while the chip is in graph mode **or** the widget is visible, and each sink
   decides whether it needs a sample.
