@@ -23,16 +23,23 @@ The work is split into independently verifiable child tasks. Execute them in the
 
 ## Acceptance criteria
 
-- [ ] Each child task has a focused PRD and independently testable acceptance criteria.
-- [ ] All reviewed windows share an intentional visual language.
-- [ ] Floating surfaces remain readable and usable over real desktop backgrounds.
-- [ ] Configuration windows handle long content and common DPI settings without avoidable clipping.
-- [ ] Keyboard focus, hover, pressed, disabled, selected and tooltip states are usable.
-- [ ] Existing tray, polling, persistence and localization behavior remains intact.
-- [ ] Cross-window verification is recorded before this parent task is archived.
+- [x] Each child task has a focused PRD and independently testable acceptance criteria.
+- [x] All reviewed windows share an intentional visual language.
+- [x] Floating surfaces remain readable and usable over real desktop backgrounds.
+- [x] Configuration windows handle long content and common DPI settings without avoidable clipping.
+- [x] Keyboard focus, hover, pressed, disabled, selected and tooltip states are usable.
+- [x] Existing tray, polling, persistence and localization behavior remains intact.
+- [x] Cross-window verification is recorded before this parent task is archived.
 
 ## Out of scope
 
 - Changing the product's monitoring/domain behavior.
 - Replacing Avalonia or introducing a large component library.
 - Implementing every subjective design suggestion without validating it against usability goals.
+
+## Completion note
+
+All five child tasks were completed and archived earlier. The shared visual
+language was subsequently superseded and unified by the Shima-inspired paper +
+island redesign (PR #26, `docs/ui-design.md`), which also covered the settings
+window, server editor, context menus and the floating surfaces.
