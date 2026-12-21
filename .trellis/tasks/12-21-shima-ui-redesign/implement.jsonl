@@ -1,0 +1,9 @@
+{"file": ".trellis/spec/frontend/index.md", "reason": "Frontend UI guideline relevant to the redesign"}
+{"file": ".trellis/spec/frontend/component-guidelines.md", "reason": "Frontend UI guideline relevant to the redesign"}
+{"file": ".trellis/spec/frontend/localization.md", "reason": "Frontend UI guideline relevant to the redesign"}
+{"file": ".trellis/spec/frontend/viewmodel-guidelines.md", "reason": "Frontend UI guideline relevant to the redesign"}
+{"file": ".trellis/spec/frontend/state-management.md", "reason": "Frontend UI guideline relevant to the redesign"}
+{"file": ".trellis/spec/frontend/type-safety.md", "reason": "Frontend UI guideline relevant to the redesign"}
+{"file": ".trellis/spec/frontend/directory-structure.md", "reason": "Frontend UI guideline relevant to the redesign"}
+{"file": ".trellis/spec/frontend/quality-guidelines.md", "reason": "Frontend UI guideline relevant to the redesign"}
+{"file": ".trellis/spec/frontend/lifecycle-and-tray.md", "reason": "Frontend UI guideline relevant to the redesign"}

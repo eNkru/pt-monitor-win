@@ -2,85 +2,92 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="using:PTMonitor.App.Views"
         x:Class="PTMonitor.App.Views.FloatingSpeedWindow"
+        Foreground="{StaticResource OnIsland}"
         SystemDecorations="None"
         ShowInTaskbar="False"
         ShowActivated="False"
         Topmost="True"
         Background="Transparent"
         TransparencyLevelHint="Transparent"
-        TransparencyBackgroundFallback="#FF26282D"
+        TransparencyBackgroundFallback="#FF0A0A0B"
         SizeToContent="WidthAndHeight"
         CanResize="False"
         WindowStartupLocation="Manual">
 
-    <!-- A little TV screen: a rounded rectangle with a bezel and a darker
-         screen inside it. The window itself paints nothing
-         (`Background="Transparent"` + per-pixel alpha), so the four corners
-         outside the rounded shape are see-through instead of showing the
-         window's square background. The body stays opaque — only the corners
-         are transparent.
-         `TransparencyBackgroundFallback` is the bezel colour: on a platform
-         that cannot do per-pixel alpha the chip degrades to the old opaque
-         look instead of a white square behind the screen.
-         The window is 4 px larger than the body, so the Win32 window region
-         (see Services/WindowShape) can clip the corners without touching the
-         antialiased edge of the body. -->
-    <Border x:Name="Chip" Classes="floatingChip"
-            Width="96" Height="68" Margin="2"
-            CornerRadius="12"
-            ClipToBounds="True"
-            PointerPressed="OnPointerPressed"
-            PointerMoved="OnPointerMoved"
-            PointerReleased="OnPointerReleased">
-        <!-- The screen itself, inset in the bezel. `ClipToBounds` on a Border
-             cuts its children to its rounded rect, so the graph is clipped by
-             the screen instead of spilling over the bezel. -->
-        <Border Classes="floatingScreen" Margin="3" CornerRadius="10" ClipToBounds="True">
-            <!-- The content is deliberately not hit-testable: the Border owns
-                 all pointer input, so its Hand cursor applies across the whole
-                 badge and every press reaches the drag/click handlers. -->
-            <Grid IsHitTestVisible="False">
-                <!-- Numbers mode: the two rates stacked in the middle of the
-                     screen, the way the old chip showed them. -->
-                <StackPanel x:Name="NumbersView" Spacing="4"
-                            HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="4"
-                                HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock x:Name="DownArrow" Classes="floatingArrow" VerticalAlignment="Center" />
-                        <TextBlock x:Name="DownText" Classes="floatingRate" VerticalAlignment="Center" />
+    <!-- The island: a pure black capsule with a hairline edge, no bezel, no
+         inner screen and no glow. The window paints nothing
+         (`Background="Transparent"` + per-pixel alpha) so the corners outside
+         the rounded shape are see-through; the 2 px margin gives the Win32
+         window region room to clip the corners without touching the body's
+         antialiased edge (see Services/WindowShape). Size and corner radius are
+         driven from code-behind: numbers rest = a pill, graph and hover = a
+         rounded card. The body stays opaque so rates read over any wallpaper. -->
+    <Grid Margin="2">
+        <Border x:Name="Chip" Classes="islandChip"
+                PointerPressed="OnPointerPressed"
+                PointerMoved="OnPointerMoved"
+                PointerReleased="OnPointerReleased"
+                PointerEntered="OnPointerEntered"
+                PointerExited="OnPointerExited">
+            <Grid>
+                <!-- Graph mode: sparkline full-bleed behind the readouts. -->
+                <Grid x:Name="GraphView" IsVisible="False">
+                    <views:SpeedGraph x:Name="Graph" />
+                    <!-- Readability fade at the top so the readouts sit on a
+                         predictable dark band without an opaque plate. -->
+                    <Border VerticalAlignment="Top" Height="46" IsHitTestVisible="False">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                <GradientStop Color="#CC0A0A0B" Offset="0" />
+                                <GradientStop Color="#000A0A0B" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Grid Margin="20,12,20,0" VerticalAlignment="Top" ColumnDefinitions="*,Auto"
+                          IsHitTestVisible="False">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="GraphDownArrow" Classes="islandArrow dl" FontSize="11" Margin="0,0,3,0" />
+                            <TextBlock x:Name="GraphDownText" Classes="islandLabel" FontSize="12"
+                                       FontWeight="SemiBold" Foreground="{StaticResource OnIsland}" />
+                            <TextBlock x:Name="GraphDownUnit" Classes="islandLabel" Margin="3,0,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="GraphUpArrow" Classes="islandArrow ul" FontSize="11" Margin="0,0,3,0" />
+                            <TextBlock x:Name="GraphUpText" Classes="islandLabel" FontSize="12"
+                                       FontWeight="SemiBold" Foreground="{StaticResource OnIsland}" />
+                            <TextBlock x:Name="GraphUpUnit" Classes="islandLabel" Margin="3,0,0,0" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="20,0,20,12" VerticalAlignment="Bottom" ColumnDefinitions="*,Auto"
+                          IsHitTestVisible="False">
+                        <TextBlock x:Name="GraphStartLabel" Grid.Column="0" Classes="islandLabel" FontSize="9.5" />
+                        <TextBlock x:Name="GraphEndLabel" Grid.Column="1" Classes="islandLabel" FontSize="9.5" />
+                    </Grid>
+                </Grid>
+
+                <!-- Numbers mode (rest + hover-expanded breakdown). -->
+                <StackPanel x:Name="NumbersView">
+                    <StackPanel Margin="26,15,26,15" Spacing="2">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="DownArrow" Classes="islandArrow dl" />
+                            <TextBlock x:Name="DownText" Classes="islandValue" />
+                            <TextBlock x:Name="DownUnit" Classes="islandUnit" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="UpArrow" Classes="islandArrow ul" />
+                            <TextBlock x:Name="UpText" Classes="islandValue" />
+                            <TextBlock x:Name="UpUnit" Classes="islandUnit" />
+                        </StackPanel>
                     </StackPanel>
 
-                    <Rectangle Height="1" Width="36" Opacity="0.2" Fill="White"
-                               HorizontalAlignment="Center" />
-
-                    <StackPanel Orientation="Horizontal" Spacing="4"
-                                HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock x:Name="UpArrow" Classes="floatingArrow" VerticalAlignment="Center" />
-                        <TextBlock x:Name="UpText" Classes="floatingRate" VerticalAlignment="Center" />
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- Graph mode: down green + up orange overlaid, newest at the
-                     right. The plot fills the screen. -->
-                <views:SpeedGraph x:Name="Graph" Margin="4" IsVisible="False" />
-
-                <!-- Graph mode: the current rates pinned to the top-left
-                     corner, drawn on top of the plot so the numbers are
-                     readable without switching back to Numbers mode. Only the
-                     glyphs carry a dark outline, so the graph behind them is
-                     still visible. -->
-                <StackPanel x:Name="GraphRates" HorizontalAlignment="Left" VerticalAlignment="Top"
-                            Margin="4" Spacing="1" IsVisible="False">
-                    <StackPanel Orientation="Horizontal" Spacing="3">
-                        <views:OutlinedText x:Name="GraphDownArrow" Classes="graphArrow" />
-                        <views:OutlinedText x:Name="GraphDownText" Classes="graphRate" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="3">
-                        <views:OutlinedText x:Name="GraphUpArrow" Classes="graphArrow" />
-                        <views:OutlinedText x:Name="GraphUpText" Classes="graphRate" />
+                    <StackPanel x:Name="HoverPanel" IsVisible="False" Margin="24,0,24,13">
+                        <Border Height="1" Background="#1AFFFFFF" Margin="0,0,0,9" />
+                        <!-- One line per enabled server, rebuilt in code. -->
+                        <StackPanel x:Name="ServerLines" Spacing="3" />
+                        <TextBlock x:Name="HoverHint" Classes="islandHint" Margin="0,9,0,0" />
                     </StackPanel>
                 </StackPanel>
             </Grid>
         </Border>
-    </Border>
+    </Grid>
 </Window>

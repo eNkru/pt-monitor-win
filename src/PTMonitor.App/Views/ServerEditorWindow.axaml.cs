@@ -1,5 +1,7 @@
 using System.Globalization;
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using PTMonitor.App.Services;
@@ -29,6 +31,16 @@ public partial class ServerEditorWindow : Window
         _existing = existing;
         _id = existing?.Id ?? Guid.NewGuid();
         InitializeComponent();
+        KeyDown += (_, e) =>
+        {
+            if (e.Key is Key.Escape) Close();
+        };
+    }
+
+    private void OnTitleBarPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        BeginMoveDrag(e);
     }
 
     protected override void OnOpened(EventArgs e)
@@ -42,33 +54,41 @@ public partial class ServerEditorWindow : Window
     {
         HeaderLabel.Text = _existing is null ? L10n.S("Add Server") : L10n.S("Edit Server");
         Title = HeaderLabel.Text;
-        TypeLabel.Text = L10n.S("Type");
+        EditorSubtitle.Text = L10n.S("Connection, credentials and validation.");
         ConnectionLabel.Text = L10n.S("Connection");
         CredentialsLabel.Text = L10n.S("Credentials");
+        TypeLabel.Text = L10n.S("Type");
+        TypeHint.Text = L10n.S("The client type this server runs.");
         NameLabel.Text = L10n.S("Name");
         HostLabel.Text = L10n.S("Host");
         PortLabel.Text = L10n.S("Port");
-        TlsToggle.Content = L10n.S("Use HTTPS");
-        InsecureToggle.Content = L10n.S("Allow self-signed certificate");
-        EnabledToggle.Content = L10n.S("Enabled");
+        TlsLabel.Text = L10n.S("Use HTTPS");
+        TlsHint.Text = L10n.S("On by default for new servers; inferred from the host scheme.");
+        InsecureLabel.Text = L10n.S("Allow self-signed certificate");
+        InsecureHint.Text = L10n.S("Only for this server; common on a LAN NAS.");
+        EnabledLabel.Text = L10n.S("Enabled");
+        EnabledHint.Text = L10n.S("Disabled servers are never contacted.");
         UserLabel.Text = L10n.S("User name");
         PasswordLabel.Text = L10n.S("Password");
         TestButton.Content = L10n.S("Test Connection");
         CancelButton.Content = L10n.S("Cancel");
         SaveButton.Content = L10n.S("Save");
+        AutomationProperties.SetName(CloseButton, L10n.S("Close"));
+        AutomationProperties.SetName(TlsToggle, TlsLabel.Text);
+        AutomationProperties.SetName(InsecureToggle, InsecureLabel.Text);
+        AutomationProperties.SetName(EnabledToggle, EnabledLabel.Text);
     }
 
     private void Load()
     {
         _loadingUi = true;
         _normalizationNotices = [];
-        KindPicker.Items.Clear();
-        KindPicker.Items.Add(ServerKind.Qbittorrent.DisplayName());
-        KindPicker.Items.Add(ServerKind.Transmission.DisplayName());
+        KindQb.Content = ServerKind.Qbittorrent.DisplayName();
+        KindTr.Content = ServerKind.Transmission.DisplayName();
 
         if (_existing is null)
         {
-            KindPicker.SelectedIndex = 0;
+            KindQb.IsChecked = true;
             NameField.Text = "";
             HostField.Text = "";
             PortField.Text = ServerKind.Qbittorrent.DefaultPort().ToString();
@@ -80,7 +100,8 @@ public partial class ServerEditorWindow : Window
         }
         else
         {
-            KindPicker.SelectedIndex = _existing.Kind == ServerKind.Qbittorrent ? 0 : 1;
+            KindQb.IsChecked = _existing.Kind == ServerKind.Qbittorrent;
+            KindTr.IsChecked = _existing.Kind == ServerKind.Transmission;
             NameField.Text = _existing.Name;
             HostField.Text = _existing.Host;
             PortField.Text = _existing.Port.ToString();
@@ -97,7 +118,7 @@ public partial class ServerEditorWindow : Window
     }
 
     private ServerKind CurrentKind =>
-        KindPicker.SelectedIndex == 1 ? ServerKind.Transmission : ServerKind.Qbittorrent;
+        KindTr.IsChecked == true ? ServerKind.Transmission : ServerKind.Qbittorrent;
 
     private ServerConfig ProvisionalConfig() => new()
     {
@@ -159,7 +180,7 @@ public partial class ServerEditorWindow : Window
                 ? L10n.Format(notice.Key, port) : L10n.S(notice.Key)).ToArray();
         var parts = EditorNotices.Compose(notices, form.Config.UseTls, form.Password)
             .Select(L10n.S).ToList();
-        NoticeText.IsVisible = parts.Count > 0;
+        NoticeCard.IsVisible = parts.Count > 0;
         NoticeText.Text = string.Join("\n", parts);
     }
 
@@ -185,13 +206,13 @@ public partial class ServerEditorWindow : Window
     {
         MessageText.IsVisible = true;
         MessageText.Text = text;
-        MessageText.Foreground = isError ? new SolidColorBrush(Color.Parse("#E5484D"))
-            : new SolidColorBrush(Color.Parse("#2D7D46"));
+        MessageText.Foreground = isError ? new SolidColorBrush(Color.Parse("#C4362F"))
+            : new SolidColorBrush(Color.Parse("#186A38"));
     }
 
     private void HideMessage() => MessageText.IsVisible = false;
 
-    private void OnKindChanged(object? sender, SelectionChangedEventArgs e)
+    private void OnKindClicked(object? sender, RoutedEventArgs e)
     {
         if (_loadingUi) return;
         // Keep the port in step with the type, but never clobber a hand-typed one.

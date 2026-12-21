@@ -8,143 +8,235 @@
         ShowInTaskbar="False"
         TransparencyLevelHint="Transparent"
         Background="Transparent"
-        Width="400" SizeToContent="Height"
+        Foreground="{StaticResource Ink}"
+        Width="420" SizeToContent="Height"
         WindowStartupLocation="Manual">
 
     <Panel>
-        <Border Classes="card" CornerRadius="14" Padding="14">
-            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*,Auto">
+        <Border Classes="paperWindow" CornerRadius="22" Padding="20,18,16,12" Margin="14">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
 
-                <!-- Header -->
-                <Grid ColumnDefinitions="*,Auto" Grid.Row="0">
-                    <StackPanel Grid.Column="0" Spacing="1">
-                        <TextBlock Text="PT Monitor" FontSize="15" FontWeight="SemiBold" />
-                        <TextBlock Classes="panelMeta" Text="{Binding HeaderFreshness}" FontWeight="SemiBold" />
+                <!-- Header: brand mark + serif name, freshness pill on the right. -->
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12">
+                        <Border Classes="brandMark" Width="38" Height="38">
+                            <Grid>
+                                <TextBlock Text="PT" FontFamily="{StaticResource MonoFont}" FontSize="12"
+                                           FontWeight="Bold" Foreground="#FAF9F5"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Margin="0,0,0,2" />
+                                <Border Classes="brandBar" />
+                            </Grid>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center" Spacing="1">
+                            <TextBlock Classes="serifTitle" Text="PT Monitor" FontSize="21" />
+                            <TextBlock Text="{Binding HeaderServerCount}" FontSize="12"
+                                       Foreground="{StaticResource InkSecondary}" />
+                        </StackPanel>
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Classes="panelMeta" Text="{Binding HeaderServerCount}"
-                               FontWeight="SemiBold" VerticalAlignment="Top" />
+                    <Border Grid.Column="1" Classes="statusPill" VerticalAlignment="Top">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Ellipse Width="6" Height="6" Fill="{StaticResource Ok}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding HeaderFreshness}" FontSize="11.5"
+                                       Foreground="{StaticResource InkSecondary}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
                 </Grid>
 
-                <Rectangle Grid.Row="1" Height="1" Opacity="0.1" Fill="White" Classes="hairline" Margin="0,10,0,0" />
+                <!-- Overview: two hero rates + two compact tiles. -->
+                <TextBlock Grid.Row="1" x:Name="OverviewLabel" Classes="microLabel" Margin="4,16,0,8" />
 
-                <!-- Aggregate grid -->
-                <Grid Grid.Row="2" ColumnDefinitions="*,*" Margin="0,10,0,0">
-                    <StackPanel Grid.Column="0" Spacing="1">
-                        <TextBlock Classes="statLabel" Text="↓ Speed" x:Name="DownLabel" />
-                        <TextBlock Classes="statValue" Text="{Binding DownSpeedText}" />
-                        <TextBlock Classes="statLabel" Text="↑ Speed" x:Name="UpLabel" />
-                        <TextBlock Classes="statValue" Text="{Binding UpSpeedText}" />
+                <Border Grid.Row="2" Classes="paperCard" Padding="14,13,14,11">
+                    <StackPanel Spacing="11">
+                        <Grid ColumnDefinitions="*,*">
+                            <StackPanel Grid.Column="0" Spacing="1">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <TextBlock Text="↓" FontSize="11.5" FontWeight="Bold"
+                                               Foreground="#1F9D4D" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="DownLabel" FontSize="11.5"
+                                               Foreground="{StaticResource InkSecondary}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="rateMono" FontSize="21" Text="{Binding DownSpeedValue}" />
+                                    <TextBlock Text="{Binding DownSpeedUnit}" FontSize="11"
+                                               Foreground="{StaticResource InkSecondary}"
+                                               VerticalAlignment="Bottom" Margin="4,0,0,3" />
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="1">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <TextBlock Text="↑" FontSize="11.5" FontWeight="Bold"
+                                               Foreground="#C97B22" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="UpLabel" FontSize="11.5"
+                                               Foreground="{StaticResource InkSecondary}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="rateMono" FontSize="21" Text="{Binding UpSpeedValue}" />
+                                    <TextBlock Text="{Binding UpSpeedUnit}" FontSize="11"
+                                               Foreground="{StaticResource InkSecondary}"
+                                               VerticalAlignment="Bottom" Margin="4,0,0,3" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Border Grid.Column="0" Classes="paperInset" Padding="11,7">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock x:Name="ActiveLabel" Grid.Column="0" FontSize="11.5"
+                                               Foreground="{StaticResource InkSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Classes="rateMono" FontSize="12.5"
+                                               Text="{Binding ActiveTorrentsText}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <Border Grid.Column="1" Classes="paperInset" Padding="11,7">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock x:Name="FreeLabel" Grid.Column="0" FontSize="11.5"
+                                               Foreground="{StaticResource InkSecondary}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Classes="rateMono" FontSize="12.5"
+                                               Text="{Binding FreeSpaceText}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </Grid>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Spacing="1">
-                        <TextBlock Classes="statLabel" Text="Active Torrents" x:Name="ActiveLabel" />
-                        <TextBlock Classes="statValue" Text="{Binding ActiveTorrentsText}" />
-                        <TextBlock Classes="statLabel" Text="Free Space" x:Name="FreeLabel" />
-                        <TextBlock Classes="statValue" Text="{Binding FreeSpaceText}" />
+                </Border>
+
+                <!-- Filter: one sliding white pill inside the soft track. -->
+                <Border Grid.Row="3" Classes="segTrack" Margin="0,12,0,0" HorizontalAlignment="Left"
+                        IsVisible="{Binding !IsEmptyState}">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <RadioButton x:Name="ModeAll" Classes="segment" Click="OnModeClicked" />
+                        <RadioButton x:Name="ModeDown" Classes="segment" Click="OnModeClicked" />
+                        <RadioButton x:Name="ModeUp" Classes="segment" Click="OnModeClicked" />
+                        <RadioButton x:Name="ModeActive" Classes="segment" Click="OnModeClicked" />
                     </StackPanel>
-                </Grid>
-
-                <Rectangle Grid.Row="3" Height="1" Opacity="0.1" Fill="White" Classes="hairline" Margin="0,10,0,0" />
-
-                <!-- Torrent list filter -->
-                <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="4" Margin="0,10,0,0"
-                            IsVisible="{Binding !IsEmptyState}">
-                    <RadioButton x:Name="ModeAll" Classes="segment" Click="OnModeClicked" />
-                    <RadioButton x:Name="ModeDown" Classes="segment" Click="OnModeClicked" />
-                    <RadioButton x:Name="ModeUp" Classes="segment" Click="OnModeClicked" />
-                    <RadioButton x:Name="ModeActive" Classes="segment" Click="OnModeClicked" />
-                </StackPanel>
+                </Border>
 
                 <!-- Empty state -->
-                <StackPanel Grid.Row="5" Spacing="10" IsVisible="{Binding IsEmptyState}" Margin="0,18,0,4">
-                    <TextBlock Text="No servers configured" FontSize="12" FontWeight="SemiBold"
-                               Opacity="0.6" HorizontalAlignment="Center" x:Name="EmptyText" />
-                    <Button Content="Add Server…" Classes="accent" Click="OnAddServer"
-                            HorizontalAlignment="Center" x:Name="AddServerButton" />
+                <StackPanel Grid.Row="4" Spacing="12" IsVisible="{Binding IsEmptyState}"
+                            Margin="0,22,0,18" HorizontalAlignment="Center">
+                    <TextBlock x:Name="EmptyText" FontSize="13" Foreground="{StaticResource InkSecondary}"
+                               HorizontalAlignment="Center" />
+                    <Button x:Name="AddServerButton" Classes="pill primary" Click="OnAddServer"
+                            HorizontalAlignment="Center" />
                 </StackPanel>
 
                 <!-- Server sections -->
-                <ScrollViewer Grid.Row="6" MaxHeight="420" Margin="0,8,0,0" x:Name="SectionsScroll"
+                <ScrollViewer Grid.Row="4" MaxHeight="430" Margin="0,8,0,0" x:Name="SectionsScroll"
                               IsVisible="{Binding !IsEmptyState}">
                     <ItemsControl ItemsSource="{Binding Sections}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:ServerSectionViewModel">
                                 <StackPanel Spacing="0">
-                                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,4">
-                                        <TextBlock Text="{Binding Title}" Classes="sectionHeader" />
-                                        <TextBlock Text="{Binding SpeedText}" Classes="sectionSpeed"
-                                                   IsVisible="{Binding SpeedText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                        <TextBlock Text="{Binding HoistedSite}" Classes="panelMeta"
-                                                   IsVisible="{Binding HoistedSite, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                    </StackPanel>
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="4,4,4,7">
+                                        <TextBlock Grid.Column="0" Text="{Binding Title}" FontSize="13"
+                                                   FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding SpeedText}" Classes="rateMono"
+                                                   FontSize="11" FontWeight="Normal"
+                                                   Foreground="{StaticResource InkSecondary}"
+                                                   IsVisible="{Binding SpeedText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                   VerticalAlignment="Center" />
+                                        <Border Grid.Column="2" CornerRadius="999" Padding="8,1"
+                                                BorderBrush="{StaticResource PaperLine}" BorderThickness="1"
+                                                Background="{StaticResource PaperCard}"
+                                                IsVisible="{Binding HoistedSite, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <TextBlock Text="{Binding HoistedSite}" FontFamily="{StaticResource MonoFont}"
+                                                       FontSize="10" Foreground="{StaticResource InkMuted}" />
+                                        </Border>
+                                    </Grid>
 
                                     <!-- Failure -->
-                                    <StackPanel Spacing="1" Margin="0,0,0,6"
-                                                IsVisible="{Binding FailureHeadline, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                                        <TextBlock Text="{Binding FailureHeadline}" FontSize="11" Foreground="#E5484D" />
-                                        <TextBlock Text="{Binding FailureDetail}" FontSize="10" Opacity="0.55" TextWrapping="Wrap" />
-                                    </StackPanel>
+                                    <Border Classes="failureCard" Margin="0,0,0,7"
+                                            IsVisible="{Binding FailureHeadline, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="{Binding FailureHeadline}" FontSize="12.5"
+                                                       FontWeight="SemiBold" Foreground="#8C2A22" />
+                                            <TextBlock Text="{Binding FailureDetail}" FontSize="11.5"
+                                                       Foreground="#8C4A40" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
 
                                     <!-- Note (connecting / no torrents / no matches) -->
-                                    <TextBlock Text="{Binding NoteText}" FontSize="11" Opacity="0.55" Margin="0,0,0,6"
+                                    <TextBlock Text="{Binding NoteText}" FontSize="12"
+                                               Foreground="{StaticResource InkSecondary}" Margin="4,0,0,8"
                                                IsVisible="{Binding NoteText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
                                     <!-- Torrent rows -->
                                     <ItemsControl ItemsSource="{Binding Rows}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="vm:TorrentRowViewModel">
-                                                <StackPanel Classes="torrentRow" Spacing="4" Margin="0,0,0,7"
-                                                            PointerPressed="OnRowPointerPressed">
-                                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
-                                                        <Ellipse Grid.Column="0" Width="7" Height="7"
-                                                                 Fill="{Binding StateBrush}" VerticalAlignment="Center" />
-                                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="12"
-                                                                   FontWeight="Medium" TextWrapping="Wrap"
-                                                                   MaxLines="2" TextTrimming="CharacterEllipsis" />
-                                                        <Button Grid.Column="2" Classes="link" Click="OnOpenWebUi"
-                                                                ToolTip.Tip="{Binding WebUiToolTip}"
-                                                                AutomationProperties.Name="{Binding WebUiToolTip}"
-                                                                CommandParameter="{Binding}"
-                                                                Content="↗" FontSize="11" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                                        <ProgressBar Grid.Column="0" Height="6" Minimum="0" Maximum="1"
-                                                                     Value="{Binding Progress}" Classes="torrentBar" />
-                                                        <TextBlock Grid.Column="1" Text="{Binding PercentText}" FontSize="10"
-                                                                   Opacity="0.6" VerticalAlignment="Center" />
-                                                    </Grid>
-                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                                        <TextBlock Grid.Column="0" Text="{Binding InfoText}" Classes="panelMeta"
-                                                                   TextTrimming="CharacterEllipsis" />
-                                                        <TextBlock Grid.Column="1" Text="{Binding SiteText}" FontSize="10"
-                                                                   Opacity="0.55"
-                                                                   IsVisible="{Binding SiteText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                                    </Grid>
+                                                <Border Classes="torrentCard"
+                                                        Classes.expanded="{Binding IsExpanded}"
+                                                        Margin="0,0,0,7"
+                                                        Focusable="True"
+                                                        PointerPressed="OnRowPointerPressed"
+                                                        KeyDown="OnRowKeyDown">
+                                                    <StackPanel Spacing="0">
+                                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                                                            <Ellipse Grid.Column="0" Width="7" Height="7"
+                                                                     Fill="{Binding StateBrush}" VerticalAlignment="Center" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13"
+                                                                       FontWeight="SemiBold" TextWrapping="Wrap"
+                                                                       MaxLines="2" TextTrimming="CharacterEllipsis"
+                                                                       VerticalAlignment="Center" />
+                                                            <TextBlock Grid.Column="2" Text="{Binding PercentText}"
+                                                                       Classes="rateMono" FontSize="11.5" FontWeight="Normal"
+                                                                       Foreground="{StaticResource InkSecondary}"
+                                                                       VerticalAlignment="Center" />
+                                                            <Button Grid.Column="3" Classes="iconButton"
+                                                                    Click="OnOpenWebUi"
+                                                                    ToolTip.Tip="{Binding WebUiToolTip}"
+                                                                    AutomationProperties.Name="{Binding WebUiToolTip}"
+                                                                    CommandParameter="{Binding}"
+                                                                    Content="↗" FontSize="12" />
+                                                        </Grid>
+                                                        <ProgressBar Margin="0,9,0,7" Minimum="0" Maximum="1"
+                                                                     Value="{Binding Progress}" Classes="torrentBar"
+                                                                     Foreground="{Binding StateBrush}" />
+                                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                            <TextBlock Grid.Column="0" Text="{Binding InfoText}"
+                                                                       FontFamily="{StaticResource MonoFont}" FontSize="10.5"
+                                                                       Foreground="{StaticResource InkSecondary}"
+                                                                       TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding SiteText}"
+                                                                       FontFamily="{StaticResource MonoFont}" FontSize="10.5"
+                                                                       Foreground="{StaticResource InkMuted}"
+                                                                       IsVisible="{Binding SiteText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                        </Grid>
 
-                                                    <!-- Expanded detail -->
-                                                    <ItemsControl ItemsSource="{Binding DetailCells}" Margin="10,2,0,6"
-                                                                  IsVisible="{Binding IsExpanded}">
-                                                        <ItemsControl.ItemsPanel>
-                                                            <ItemsPanelTemplate>
-                                                                <UniformGrid Columns="2" />
-                                                            </ItemsPanelTemplate>
-                                                        </ItemsControl.ItemsPanel>
-                                                        <ItemsControl.ItemTemplate>
-                                                            <DataTemplate x:DataType="vm:DetailCellViewModel">
-                                                                <StackPanel Spacing="1" Margin="0,0,10,8">
-                                                                    <TextBlock Text="{Binding Label}" Classes="statLabel" FontSize="9.5" />
-                                                                    <TextBlock Text="{Binding Value}" Classes="statValue" FontSize="12" />
-                                                                    <TextBlock Text="{Binding Note}" FontSize="10" Opacity="0.55"
-                                                                               IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                                                </StackPanel>
-                                                            </DataTemplate>
-                                                        </ItemsControl.ItemTemplate>
-                                                    </ItemsControl>
-                                                </StackPanel>
+                                                        <!-- Expanded detail -->
+                                                        <Border Classes="paperInset" Margin="0,10,0,0" Padding="11,9,6,4"
+                                                                IsVisible="{Binding IsExpanded}">
+                                                            <ItemsControl ItemsSource="{Binding DetailCells}">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <UniformGrid Columns="2" />
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate x:DataType="vm:DetailCellViewModel">
+                                                                        <StackPanel Spacing="1" Margin="0,0,10,8">
+                                                                            <TextBlock Text="{Binding Label}"
+                                                                                       FontFamily="{StaticResource MonoFont}"
+                                                                                       FontSize="9.5" LetterSpacing="1"
+                                                                                       Foreground="{StaticResource InkMuted}" />
+                                                                            <TextBlock Text="{Binding Value}"
+                                                                                       FontFamily="{StaticResource MonoFont}"
+                                                                                       FontSize="12" FontWeight="SemiBold" />
+                                                                            <TextBlock Text="{Binding Note}" FontSize="10.5"
+                                                                                       Foreground="{StaticResource InkSecondary}"
+                                                                                       IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                                        </StackPanel>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </Border>
+                                                    </StackPanel>
+                                                </Border>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
 
-                                    <TextBlock Text="{Binding MoreText}" FontSize="10.5" Opacity="0.55"
+                                    <TextBlock Text="{Binding MoreText}" FontFamily="{StaticResource MonoFont}"
+                                               FontSize="10.5" Foreground="{StaticResource InkMuted}" Margin="4,2,0,4"
                                                IsVisible="{Binding MoreText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                 </StackPanel>
                             </DataTemplate>
@@ -153,27 +245,28 @@
                 </ScrollViewer>
 
                 <!-- Footer -->
-                <StackPanel Grid.Row="7" Spacing="2" Margin="-6,10,-6,-6">
-                    <Rectangle Height="1" Opacity="0.1" Fill="White" Margin="6,0,6,6" />
-                    <Button Classes="footerRow" Click="OnRefreshNow" x:Name="RefreshButton">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="⟳" FontSize="11" Opacity="0.6" VerticalAlignment="Center" />
-                            <TextBlock Text="Refresh Now" FontSize="12" />
+                <Border Grid.Row="5" BorderBrush="{StaticResource PaperLineSoft}" BorderThickness="0,1,0,0"
+                        Padding="0,11,0,0" Margin="0,10,0,0">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Button Grid.Column="0" x:Name="RefreshButton" Classes="pill primary sm" Click="OnRefreshNow">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="⟳" FontSize="11" VerticalAlignment="Center" />
+                                <TextBlock x:Name="RefreshLabel" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                            <Button x:Name="PreferencesButton" Classes="pill ghost sm" Click="OnPreferences">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="⚙" FontSize="11" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="PreferencesLabel" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="QuitButton" Classes="pill ghost danger sm" Click="OnQuit">
+                                <TextBlock x:Name="QuitLabel" VerticalAlignment="Center" />
+                            </Button>
                         </StackPanel>
-                    </Button>
-                    <Button Classes="footerRow" Click="OnPreferences" x:Name="PreferencesButton">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="⚙" FontSize="11" Opacity="0.6" VerticalAlignment="Center" />
-                            <TextBlock Text="Preferences…" FontSize="12" />
-                        </StackPanel>
-                    </Button>
-                    <Button Classes="footerRow" Click="OnQuit" x:Name="QuitButton">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="⏻" FontSize="11" Opacity="0.6" VerticalAlignment="Center" />
-                            <TextBlock Text="Quit PT Monitor" FontSize="12" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
+                    </Grid>
+                </Border>
             </Grid>
         </Border>
     </Panel>

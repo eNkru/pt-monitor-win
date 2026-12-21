@@ -15,8 +15,8 @@ public sealed class SpeedGraph : Control
     /// <summary>Samples kept; at the one-per-second tick this is one minute.</summary>
     public const int Capacity = 60;
 
-    private static readonly Color DownColor = Color.Parse("#35C46F");
-    private static readonly Color UpColor = Color.Parse("#F2994A");
+    private static readonly Color DownColor = Color.Parse("#5AD98C");
+    private static readonly Color UpColor = Color.Parse("#F0A85E");
 
     private readonly long[] _down = new long[Capacity];
     private readonly long[] _up = new long[Capacity];

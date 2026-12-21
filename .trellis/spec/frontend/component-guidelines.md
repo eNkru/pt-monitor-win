@@ -26,70 +26,100 @@ for visibility.
 
 ---
 
-## Style classes, not inline styling
+## Visual system: paper + island
+
+The app has **two fixed materials**; do not follow the OS theme. `App.axaml`
+sets `RequestedThemeVariant="Light"` so native popups (context menus, tooltips)
+render light, and defines every token once in `Application.Resources`:
+
+| Token family | Values | Used by |
+|---|---|---|
+| `PaperBg` / `PaperCard` / `PaperSoft` / `PaperInset` | `#F6F4EC` / `#FAF9F5` / `#EFECE2` / `#F3F0E6` | panel, Preferences, server editor |
+| `PaperLine` / `PaperLineSoft` | `#DFDCD0` / `#EAE7DC` | borders and inner dividers |
+| `Ink` / `Ink2` / `InkSecondary` / `InkMuted` / `InkFaint` | `#141413` → `#B8B4A6` | text hierarchy (solid colours, never opacity-only) |
+| `Ok` / `Warn` / `Danger` | `#1F9D4D` / `#B86B09` / `#C4362F` | status and errors |
+| `SunsetBrush` | `#F7AB56 → #F05B78 → #479B92` | brand mark bar and active nav bar only |
+| `IslandBg` / `IslandLine` | `#0A0A0B` / `#1AFFFFFF` | floating chip and desktop widget |
+| `OnIsland` / `OnIsland2` / `OnIsland3` / `IslandPill` | white alpha `.93/.65/.45` / `#14FFFFFF` | island text tiers and pills |
+| `DownAccent` / `UpAccent` / `IslandDanger` | `#5AD98C` / `#F0A85E` / `#FF6B61` | data arrows, graph series, offline status |
+
+Fonts are resources too: `SerifFont` (Georgia / Songti) for product and page
+titles, `UiFont` (Inter / Segoe UI) for labels and body, `MonoFont` (Cascadia
+Mono / Consolas) for rates, percentages and micro-labels.
+
+## Style classes and self-drawn controls
 
 Reusable looks are class selectors in `App.axaml`; XAML applies them with
 `Classes`:
 
 ```xml
-<Style Selector="Border.card">…</Style>
-<Style Selector="TextBlock.statLabel">…</Style>
-<Style Selector="Button.footerRow">…</Style>
+<Style Selector="Border.paperCard">…</Style>
+<Style Selector="TextBlock.microLabel">…</Style>
+<Style Selector="Button.pill">…</Style>
 ```
 
-Existing classes: `card`, `floatingChip`, `statLabel`, `statValue`, `floatingRate`,
-`floatingArrow`, `sectionHeader`, `sectionSpeed`, `segment`, `prefSegment`,
-`torrentBar`, `link`, `footerRow`, `accent`, `danger`, `graphRate`,
-`graphArrow`.
+Classes in use: surfaces `paperWindow`, `paperCard`, `paperInset`, `segTrack`,
+`brandMark`, `brandBar`, `statusPill`, `amberNotice`, `torrentCard`
+(with `expanded`), `failureCard`; text `serifTitle`, `microLabel`, `cardLabel`,
+`cardHint`, `rateMono`; buttons `pill` (+ `primary`, `ghost`, `danger`, `sm`),
+`iconButton`, `navItem` (+ `active`); controls `switch` (CheckBox),
+`segment` (RadioButton); island `islandChip`, `islandCard`, `islandValue`,
+`islandUnit`, `islandArrow` (+ `dl`/`ul`), `islandLabel`, `islandHint`,
+`islandName`, `islandServerRate`, `islandPill`, `islandGhostButton`;
+`torrentBar` (ProgressBar).
 
+- Self-drawn control templates live in `App.axaml` and keep the original
+  control types so keyboard, click and automation semantics survive:
+  `CheckBox.switch` (40×22 pill, knob margin transition, no ContentPresenter),
+  `RadioButton.segment` (white checked pill inside `Border.segTrack`),
+  `Button.pill` / `Button.iconButton` / `Button.navItem` (named inner Border for
+  hover/pressed/focus-visible states).
+- Paper rows show the visible label as a separate `TextBlock`; for controls
+  whose own Content is unused (switches, icon buttons), set
+  `AutomationProperties.Name` / `ToolTip.Tip` in code or via a bound property so
+  the accessible name is not lost.
 - One-off values (a margin, a font size one notch smaller) stay inline.
-- A new look used twice becomes a class.
-- Hover states use `/template/ ContentPresenter` where a control has one:
+  A new look used twice becomes a class; new colours become resources, never
+  new literals in views.
+- Hover states use `/template/` selectors on the named part:
 
 ```xml
-<Style Selector="Button.footerRow:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="#0F000000" />
+<Style Selector="Button.pill:pointerover /template/ Border#pillBg">
+    <Setter Property="Background" Value="{StaticResource PaperSoft}" />
 </Style>
 ```
-
-- Colours are hex literals (`#E5484D` error, `#2D7D46` success, `#5A8FD8`
-  progress). There is no resource dictionary.
-
----
 
 ## Window conventions
 
 - Panel: `SystemDecorations="None"`, `ShowInTaskbar="False"`,
   `TransparencyLevelHint="Transparent"`, `Background="Transparent"`,
-  `SizeToContent="Height"`, `WindowStartupLocation="Manual"`.
+  `Width="420"` (392 px card + 14 px shadow margin), `SizeToContent="Height"`,
+  `WindowStartupLocation="Manual"`. Root is a `Border.paperWindow`
+  (`CornerRadius="22"`). Torrent cards are focusable (`Focusable="True"`,
+  `KeyDown` handles Enter/Space) with `Border.torrentCard`.
 - Floating chip: `Topmost="True"`, `ShowActivated="False"`, `CanResize="False"`,
-  `SizeToContent="WidthAndHeight"`, and a **rounded, opaque body on a
-  transparent window** — a little TV screen: a `Border` with a generous
-  `CornerRadius` (not a circle) and a darker inner `Border` as the screen
-  inside the bezel, both with `ClipToBounds="True"`. `Background="Transparent"`
-  + `TransparencyLevelHint="Transparent"` so the corners outside the rounded
-  shape are see-through, and `TransparencyBackgroundFallback` set to the bezel
-  colour (a platform without per-pixel alpha then degrades to the old opaque
-  look, not a white square). The body itself is opaque — do not make it
-  translucent. The window is a few pixels larger than the body and is clipped
-  to the rounded shape by a Win32 window region (`Services/WindowShape`), so
-  the transparent corners do not swallow clicks; without the region the chip is
-  a rectangle again, never broken. The region is drawn one pixel **larger**
-  than the body: a region's edge is aliased and must not cut the body's
-  antialiased edge.
-- Dialogs: resizable with a `MinWidth` and a sensible `MaxHeight`; content
-  wraps in a `ScrollViewer` so long notices never push the action row off a
-  small work area. Sections are separated with `TextBlock` headers (`Classes="prefSection"`) and
-  optional hint text (`Classes="prefHint"`). Buttons use `Classes="actionButton"`
-  (primary action also `accent`).
-- Root content is a `StackPanel`/`Grid` with `Margin="16"` in dialogs; the panel
-  uses the `card` border with `CornerRadius="14"` and `Padding="14"`.
-- Lists are `ItemsControl` (panel) or `ListBox` (preferences). Capped heights:
-  `ScrollViewer MaxHeight="420"`, `ListBox MaxHeight="220"`.
-- Separators are `Rectangle Height="1" Opacity="0.1" Fill="White"` or
-  `<Separator />`.
-
----
+  `SizeToContent="WidthAndHeight"`, `Background="Transparent"` +
+  `TransparencyLevelHint="Transparent"`, `TransparencyBackgroundFallback`
+  `#FF0A0A0B`. Body is `Border.islandChip` inside a 2 px margin; width/radius
+  are set in code (Numbers 300 wide rest = pill radius, Graph 340×138, hover =
+  rounded card). The Win32 region is re-applied from the body's live `Bounds`
+  on `SizeChanged` and `ScalingChanged` (see `Services/WindowShape`). The body
+  stays opaque; only the corners outside the shape are transparent.
+- Desktop widget: fixed 304×152 window (300×148 `Border.islandCard` radius 30
+  inside a 2 px margin), same transparent-window rules.
+- Dialogs (Preferences, Server editor): **borderless paper shells** —
+  `SystemDecorations="None"`, `Background="Transparent"` +
+  `TransparencyLevelHint="Transparent"`, `TransparencyBackgroundFallback`
+  `#FFF6F4EC`, root `Border.paperWindow` with margin. Fingerprint chrome:
+  title-bar drag (`BeginMoveDrag`), `Esc` closes, `✕` / `—` round
+  `Button.iconButton`; Preferences adds a bottom-right resize grip
+  (`BeginResizeDrag(WindowEdge.SouthEast, e)`) and clamps to `MinWidth` /
+  `MinHeight`. Content scrolls in a `ScrollViewer` so long notices never push
+  the action row off a small work area.
+- Lists are `ItemsControl` (panel / server list). Capped heights:
+  `ScrollViewer MaxHeight="430"`.
+- Separators are `Border Height="1"` with `PaperLineSoft` (paper cards) inside
+  cards; never the Fluent `<Separator />` or white-on-dark rectangles.
 
 ## Event wiring
 
@@ -135,33 +165,25 @@ The project has no automated a11y gate. Keep these in force:
 - `Watermark` shows host format (`nas.local or 192.168.1.2`).
 - Escape/Cancel hides the panel; buttons have text, not icon-only `Content`
   (the `↗` row button is the exception and carries a `ToolTip.Tip`).
-- Text sizes stay ≥ 9.5 px and `TextWrapping` is used on detail/error text. Floating chip and graph readouts may use compact labels but should meet the same floor where their layout permits.
+- Text sizes stay ≥ 9.5 px for micro labels (graph axis labels) and ≥ 11 px for readable content; `TextWrapping` is used on detail/error text. Hierarchy uses solid ink colours, not opacity-only text.
 - DPI awareness is declared in `app.manifest`; do not remove it or hard-code
   pixel sizes that assume 100 %.
 
 ---
 
-## Text on top of a busy background
+## Text over the rolling graph
 
-A label drawn over the rolling speed graph must stay readable *without*
-covering the graph behind it. `Views/OutlinedText` draws a text run with a
-hard outline around the glyphs (offset copies of the text, then the fill on
-top) — no opaque plate, so the background shows through everywhere else.
-
-```xml
-<views:OutlinedText x:Name="GraphDownText" Classes="graphRate" />
-```
-
-Use it instead of a `TextBlock` plus a backing `Border` whenever the label
-sits on top of live data.
-
----
+Graph readouts in the island sit over live data on a **pure black** surface.
+The top of the chip carries a `#CC0A0A0B → transparent` gradient overlay, so
+plain `TextBlock`s stay readable without opaque plates and without any
+per-glyph outline. `Views/OutlinedText` was removed together with the
+translucent desktop-widget card; do not reintroduce it.
 
 ## Anti-patterns
 
 - A binding with no `x:DataType`.
 - A `<Styles>` block inside a window.
-- A resource dictionary or theme file.
+- Per-view `<Styles>` blocks, a separate theme file, or new colour literals in views — tokens live in `App.axaml` only.
 - Binary *tray icon* assets — tray icons are drawn at runtime from vector
   geometry and packaged into an in-memory `.ico` (see `TrayIconFactory` and
   `IcoEncoder`). The single committed binary asset is the exe icon

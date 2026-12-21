@@ -48,19 +48,20 @@ C# / .NET 8 / Avalonia instead of Swift / SwiftUI / AppKit.
   - actively transferring — the mark at full brightness,
   - every enabled server failing — the arrow in red.
   - The tooltip carries live `↓ / ↑` speeds (toggleable).
-- **Floating speed chip (opt-in)** — a small always-on-top readout shaped like a
-  little **TV screen** (a rounded rectangle with a bezel), either numbers
-  (`↓ / ↑`) or a rolling two-colour graph (green download, orange upload). It can be dragged anywhere and the position is remembered across
-  restarts; double-click it to open the server's web console in the default
-  browser. Off by default; enable it from the tray menu or Preferences.
-- **Desktop widget (opt-in)** — a translucent readout that lives on the
-  Windows desktop, *behind* every application window: it survives **Win+D** and
-  never steals the keyboard focus. It shows the aggregate `↓ / ↑` rates, the
-  same rolling graph and a status line (a dot plus `N active`, or `N/M online`
-  when a server is unreachable) on a soft, square-cornered mask — the wallpaper
-  still shows through it. Drag it anywhere (the position is remembered), or
-  **lock** it so it cannot be moved by accident. Off by default; enable it from
-  the tray menu or Preferences.
+- **Floating speed chip (opt-in)** — a compact always-on-top **island capsule**
+  (pure black, hairline edge, no bezel), either numbers (`↓ / ↑`) or a rolling
+  two-colour graph (green download, orange upload). Hovering expands the capsule
+  to show each enabled server's rates and the gesture hint. It can be dragged
+  anywhere and the position is remembered across restarts; double-click it to
+  open the server's web console in the default browser. Off by default; enable
+  it from the tray menu or Preferences.
+- **Desktop widget (opt-in)** — a readout in the same black island material
+  that lives on the Windows desktop, *behind* every application window: it
+  survives **Win+D** and never steals the keyboard focus. It shows the aggregate
+  `↓ / ↑` rates, the same rolling graph and a status pill (a dot plus
+  `N active`, or `N/M online` when a server is unreachable). Drag it anywhere
+  (the position is remembered), or **lock** it so it cannot be moved by
+  accident. Off by default; enable it from the tray menu or Preferences.
 - **Multiple servers** — any number of qBittorrent WebUI or Transmission RPC
   endpoints, mixed freely. Each gets its own section in the dropdown panel.
 - **Per-torrent rows** — name, full-width progress bar, percentage, speeds + ETA,
@@ -222,30 +223,37 @@ self-built artifact can be compared line by line with a released one.
 
 ### The dropdown panel
 
+A warm-cream **paper card** with a brand mark and serif name, an overview card
+(two hero rates + active-torrent and free-space tiles), a sliding segmented
+filter, one card per torrent, and a pill-button footer. Rows are keyboard
+focusable (`Tab`, then `Enter` / `Space` to expand).
+
 ```
 ┌─────────────────────────────────────────────┐
-│ PT Monitor                       2 servers  │
-│ just now                          · 1 online│
-├─────────────────────────────────────────────┤
-│ ↓ SPEED                ↑ SPEED              │
-│ ↓ 1.2M                 ↑ 340K               │
-│ ACTIVE TORRENTS        FREE SPACE           │
-│ 3 · 7 total            412 GB               │
-├─────────────────────────────────────────────┤
-│ [ All ][ ↓ Down ][ ↑ Up ][ Active ]         │
-├─────────────────────────────────────────────┤
-│ NAS                          ↓ 1.2M ↑ 340K  │
-│  ● Ubuntu 24.04 ISO              62%     ↗  │
-│    ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░               │
-│    ↓ 1.2M · 30m              hdchina.org    │
+│ [PT]  PT Monitor                 ● just now │
+│       2 servers · 1 online                  │
 │                                             │
-│  ● Seeding release              100%     ↗  │
-│    ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓               │
-│    ↑ 340K                    hdchina.org    │
+│ OVERVIEW                                    │
+│ ┌─────────────────────────────────────────┐ │
+│ │ ↓ Download            ↑ Upload          │ │
+│ │ 1.2 MB/s              340 KB/s          │ │
+│ │ ┌─────────────────┐ ┌─────────────────┐ │ │
+│ │ │ Active    3 / 7 │ │ Free     412 GB │ │ │
+│ │ └─────────────────┘ └─────────────────┘ │ │
+│ └─────────────────────────────────────────┘ │
+│ ( All )(↓ Down)(↑ Up)(Active)               │
+│                                             │
+│ NAS                  ↓ 1.2M  ↑ 340K  [site] │
+│ ┌─────────────────────────────────────────┐ │
+│ │ ● Ubuntu 24.04 ISO              62%  ↗  │ │
+│ │ ▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░░  │ │
+│ │ ↓ 1.2 MB/s · 30m              hdchina.org│ │
+│ └─────────────────────────────────────────┘ │
+│ ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐ │
+│   (expanded inset: size / ratio / peers)    │
+│ └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘ │
 ├─────────────────────────────────────────────┤
-│ ⟳  Refresh Now                              │
-│ ⚙  Preferences…                             │
-│ ⏻  Quit PT Monitor                          │
+│ [⟳ Refresh Now]        [⚙ Preferences] [Quit]│
 └─────────────────────────────────────────────┘
 ```
 
@@ -265,31 +273,31 @@ self-built artifact can be compared line by line with a released one.
 
 ### Floating speed chip
 
-A 96×68 **opaque little TV screen** that stays on top of other windows: a
-rounded rectangle with a bezel and a darker screen inside it. It shows the same
-aggregate rates as the panel and `—` when no server is online.
+A compact **black island capsule** (300×80 logical px in Numbers; the same
+capsule becomes a 340×138 rounded card in Graph mode) that stays on top of
+other windows. It shows the aggregate rates and `—` when no server is online.
 
 - **Two display modes**, chosen in Preferences:
-  - **Numbers** — `↓ 1.2M` over `↑ 340K`, centred in the screen.
+  - **Numbers** — `↓ 1.2 MB/s` over `↑ 340 KB/s`, big mono values with small
+    units and coloured arrows (green download, orange upload).
   - **Graph** — a rolling one-minute plot: download in green, upload in orange,
-    both overlaid on one axes and scaled to the peak of the visible window.
-    The plot is clipped to the rounded screen, and the current `↓` / `↑` rates
-    are pinned to the top-left corner, drawn on top of the
-    plot with a dark outline around the glyphs, so the numbers stay visible
-    without switching modes and the graph shows through behind them.
+    both overlaid and scaled to the peak of the visible window. The plot fills
+    the capsule, and the current `↓` / `↑` rates sit in the top corners over a
+    soft readability fade (no opaque plate), with `60s ago` / `now` beneath.
+- **Hover** (Numbers mode) — the capsule expands to list every enabled server's
+  rates (or `Offline`) and the gesture hint, and collapses when the pointer
+  leaves. Its transparent corners keep following the shape through the Win32
+  window region.
 - **Drag** — moves the chip; the position is saved and restored on the next
   launch, clamped back on-screen if the display layout changed. A single
   click does nothing: the chip is a drag handle, not a panel toggle.
 - **Double-click** — opens the web console of the first enabled server in the
   default browser (`http://host:port/` for qBittorrent,
   `http://host:port/transmission/web/` for Transmission).
-- **Tooltip** — explains drag, right-click and double-click gestures.
-- **Right-click** — opens a small menu:
+- **Right-click** — opens a small native menu:
   - **One entry per enabled server** (`QB`, `TR`, …), in the order they appear
     in Preferences; each opens that server's own web console in the default
-    browser (`http://host:port/` for qBittorrent,
-    `http://host:port/transmission/web/` for Transmission). With no enabled
-    server there are no server entries.
+    browser. With no enabled server there are no server entries.
   - **Hide floating speed window** — hides the chip and remembers the choice;
     the tray menu toggle brings it back.
   - **Quit PT Monitor** — quits the agent.
@@ -297,32 +305,32 @@ aggregate rates as the panel and `—` when no server is online.
   Preferences checkbox. Off by default.
 
 The body is deliberately **opaque** — a translucent chip would wash the rates
-out over a busy desktop — and shadow-free. Its size is 96×68 so the rates stay
-legible at a glance; the tooltip also summarizes its gestures. Only the corners *outside* the
-rounded screen are transparent: the window itself paints nothing (per-pixel
-alpha), so the desktop shows through around the screen instead of a square
-window background. The window is clipped to the rounded shape by a Win32
-window region, so the transparent corners do not swallow clicks meant for the
-window underneath; if the region cannot be applied, the chip simply falls back
-to a rectangle.
+out over a busy desktop — with a 1 px hairline edge and no glow. Only the
+corners *outside* the rounded shape are transparent: the window itself paints
+nothing (per-pixel alpha), so the desktop shows through instead of a square
+window background. The window is clipped to the rounded shape by a Win32 window
+region, so the transparent corners do not swallow clicks meant for the window
+underneath; if the region cannot be applied, the chip falls back to a rectangle.
 
 ### Desktop widget
 
-A 300×176 **translucent** readout that lives on the **desktop**, not above your
-windows: every application window covers it, **Win+D** does not hide it, and
-clicking it never takes the focus away from the app you are working in.
+A 300×148 **island card** in the same pure-black material as the floating chip
+that lives on the **desktop**, not above your windows: every application window
+covers it, **Win+D** does not hide it, and clicking it never takes the focus
+away from the app you are working in.
 
-A rounded dark glass-like surface with a subtle border and shadow gives the
-rates consistent contrast over varied wallpapers, while remaining translucent
-so the desktop still shows through.
+The opaque black surface plus white-alpha text gives the rates predictable
+contrast over any wallpaper — there is no translucent mask and no per-glyph
+outline.
 
 - **Content** — the aggregate `↓` and `↑` rates, the rolling one-minute graph
-  (the same control as the chip), and a status line: a dot plus one number
+  (the same control as the chip), and a status pill: a dot plus one number
   (`Not configured`, `12 active`, or `2/3 online` in red when a server is not
   reachable).
-- **Header** — the product name and the lock control fade in while the pointer
-  is over the card and out again after it leaves. The row keeps its height, so
-  nothing moves, and an invisible header does not get in the way of a drag.
+- **Header** — the brand mark, the product name and the lock control fade in
+  while the pointer is over the card and out again after it leaves. The row
+  keeps its height, so nothing moves, and an invisible header does not get in
+  the way of a drag.
 - **Drag** — moves the card; the position is saved and restored on the next
   launch, clamped back on-screen if the display layout changed.
 - **Lock** — the lock control in the header (shown on hover) or *Lock position*
@@ -351,26 +359,37 @@ never lost, and the pin is retried on the next sample.
 
 ### Preferences
 
-The window is resizable and groups settings into **Servers**, **Updates**,
-**Displays**, **Panel** and **General**; long content scrolls instead of
-squeezing controls.
+A borderless warm-cream **settings centre**: drag the title area to move the
+window (or use the bottom-right grip to resize), `Esc` closes it, and changes
+apply immediately — there is no OK/Cancel. The left rail groups settings into
+**General**, **Displays**, **Servers** and **About**; the content scrolls when
+it does not fit. **Reset page** restores the current page's defaults (General:
+language, poll interval, tray tooltip; Displays: chip, widget, display mode,
+list mode).
+
+The **Displays** page starts with a live preview stage: the current chip and
+desktop-widget materials, the live aggregate rates, and dimmed previews when a
+surface is switched off.
 
 | Setting | Notes |
 |---|---|
-| **Servers** list | Enable/disable, Edit, Delete per row |
-| **Add Server…** | Opens the server editor |
-| **Poll every N seconds** | 1–60 s, default 2 s. Global; one loop per server. |
-| **Show speeds in the tray tooltip** | Icon state is always shown regardless |
-| **Show floating speed window** | Always-on-top `↓ / ↑` chip; drag to move, double-click to open the web console |
-| **Show desktop widget** | Card on the desktop, behind every application window; drag to move, lock to freeze the position, double-click to open the web console |
-| **Floating display** | Numbers (`↓ / ↑` rates) or Graph (green download / orange upload, rolling 60 s, with the current rates pinned to the top-left corner) |
-| **Torrents shown in the panel** | All / ↓ Down / ↑ Up / Active (also settable from the panel) |
-| **Language** | Follow System / English / 简体中文 — applies immediately |
+| **Language** (General) | Follow System / English / 简体中文 — applies immediately |
+| **Poll every N seconds** (General) | 1–60 s, default 2 s. Global; one loop per server. |
+| **Show speeds in the tray tooltip** (General) | Icon state is always shown regardless |
+| **Show floating speed window** (Displays) | Always-on-top island capsule; drag to move, double-click to open the web console |
+| **Floating display** (Displays) | Numbers (`↓ / ↑` rates) or Graph (green download / orange upload, rolling 60 s, with the current rates in the top corners) |
+| **Show desktop widget** (Displays) | Island card on the desktop, behind every application window; drag to move, lock to freeze the position, double-click to open the web console |
+| **Torrents shown in the panel** (Displays) | All / ↓ Down / ↑ Up / Active (also settable from the panel) |
+| **Servers** (Servers) | Enable/disable, Edit, Delete per row; **Add Server…** opens the editor |
+| **About** | Version, privacy note, and a link to the project repository |
 
 ### Server editor
 
-The editor groups fields into **Connection** and **Credentials**, is resizable,
-and scrolls when a validation or security notice grows.
+The editor uses the same borderless paper shell as Preferences: drag the title
+area to move it, `Esc` or `✕` cancels. It groups fields into **Connection** and
+**Credentials** cards, shows the qBittorrent/Transmission type as a segmented
+pill, turns HTTPS / self-signed / enabled into pill switches with one-line
+hints, and keeps Test / Cancel / Save in a pill footer.
 
 | Field | Notes |
 |---|---|
@@ -935,9 +954,9 @@ Exact values, so you do not have to read the source:
 | Credential-failure backoff | 600 s (10 min) |
 | Ban backoff | 900 s (15 min) |
 | Visible torrent rows per server | 100 (rest → "+ N more torrents") |
-| Panel width | 400 px; height content-driven, list capped at 420 px |
+| Panel width | 420 px (392 px card + shadow margin); height content-driven, list capped at 430 px |
 | Panel position | bottom-right of the primary screen's work area |
-| Desktop widget size | 300 × 176 px, fixed, translucent rounded surface |
+| Desktop widget size | 304 × 152 px window (300 × 148 island card), fixed |
 | Desktop widget position | saved position, else bottom-right of the primary screen's work area |
 | Default ports | qBittorrent 8080, Transmission 9091 |
 | HTTP timeouts | 15 s per request |

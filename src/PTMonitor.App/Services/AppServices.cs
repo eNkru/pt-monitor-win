@@ -262,6 +262,18 @@ public sealed class AppServices
         if (_floating is not { IsVisible: true } floating) return;
         var aggregate = Monitor.Aggregate;
         floating.ShowRates(aggregate.DownSpeed, aggregate.UpSpeed, aggregate.OnlineServers > 0);
+        // The hover breakdown lists every enabled server, online or not.
+        var statuses = Monitor.Statuses;
+        var lines = new List<ChipServerLine>();
+        foreach (var server in Settings.Servers)
+        {
+            if (!server.IsEnabled) continue;
+            var snapshot = statuses.GetValueOrDefault(server.Id)?.Snapshot;
+            lines.Add(snapshot is { } value
+                ? new ChipServerLine(server.DisplayName, true, value.DownSpeed, value.UpSpeed)
+                : new ChipServerLine(server.DisplayName, false, 0, 0));
+        }
+        floating.ShowServers(lines);
     }
 
     private void PushFloatingSample()

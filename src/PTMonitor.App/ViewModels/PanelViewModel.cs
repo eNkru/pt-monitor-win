@@ -180,8 +180,10 @@ public sealed class PanelViewModel : INotifyPropertyChanged
 
     public string HeaderFreshness { get; private set; } = "";
     public string HeaderServerCount { get; private set; } = "";
-    public string DownSpeedText { get; private set; } = "—";
-    public string UpSpeedText { get; private set; } = "—";
+    public string DownSpeedValue { get; private set; } = "—";
+    public string DownSpeedUnit { get; private set; } = "";
+    public string UpSpeedValue { get; private set; } = "—";
+    public string UpSpeedUnit { get; private set; } = "";
     public string ActiveTorrentsText { get; private set; } = "—";
     public string FreeSpaceText { get; private set; } = "—";
     public bool IsEmptyState { get; private set; }
@@ -285,8 +287,12 @@ public sealed class PanelViewModel : INotifyPropertyChanged
             .Where(value => value is not null)
             .Min();
 
-        DownSpeedText = anyOnline ? $"{ByteRateFormatter.DownArrow} {ByteRateFormatter.Rate(aggregate.DownSpeed)}" : "—";
-        UpSpeedText = anyOnline ? $"{ByteRateFormatter.UpArrow} {ByteRateFormatter.Rate(aggregate.UpSpeed)}" : "—";
+        var downParts = anyOnline ? RateParts.Split(aggregate.DownSpeed) : ("—", "");
+        var upParts = anyOnline ? RateParts.Split(aggregate.UpSpeed) : ("—", "");
+        DownSpeedValue = downParts.Item1;
+        DownSpeedUnit = downParts.Item2;
+        UpSpeedValue = upParts.Item1;
+        UpSpeedUnit = upParts.Item2;
         ActiveTorrentsText = anyOnline ? L10n.ActiveTorrents(aggregate.ActiveTorrents, totalTorrents) : "—";
         FreeSpaceText = freeSpace is { } space ? ByteRateFormatter.Bytes(space) : "—";
         HeaderServerCount = L10n.ServerCount(_settings.Servers.Count, aggregate.OnlineServers);
@@ -295,7 +301,8 @@ public sealed class PanelViewModel : INotifyPropertyChanged
 
         foreach (var name in new[]
                  {
-                     nameof(Sections), nameof(DownSpeedText), nameof(UpSpeedText),
+                     nameof(Sections), nameof(DownSpeedValue), nameof(DownSpeedUnit),
+                     nameof(UpSpeedValue), nameof(UpSpeedUnit),
                      nameof(ActiveTorrentsText), nameof(FreeSpaceText),
                      nameof(HeaderServerCount), nameof(IsEmptyState), nameof(SelectedMode),
                  })
@@ -319,13 +326,19 @@ public sealed class PanelViewModel : INotifyPropertyChanged
         _ => "",
     };
 
+    private static readonly IBrush DownloadBrush = new SolidColorBrush(Color.Parse("#1F9D4D"));
+    private static readonly IBrush SeedingBrush = new SolidColorBrush(Color.Parse("#2B7FBF"));
+    private static readonly IBrush StalledBrush = new SolidColorBrush(Color.Parse("#B86B09"));
+    private static readonly IBrush ErrorBrush = new SolidColorBrush(Color.Parse("#C4362F"));
+    private static readonly IBrush NeutralBrush = new SolidColorBrush(Color.Parse("#8B8981"));
+
     public static IBrush StateBrush(TorrentState state) => state switch
     {
-        TorrentState.Downloading => Brushes.DodgerBlue,
-        TorrentState.Seeding => Brushes.MediumSeaGreen,
-        TorrentState.Stalled => Brushes.Orange,
-        TorrentState.Error => Brushes.IndianRed,
-        _ => Brushes.Gray,
+        TorrentState.Downloading => DownloadBrush,
+        TorrentState.Seeding => SeedingBrush,
+        TorrentState.Stalled => StalledBrush,
+        TorrentState.Error => ErrorBrush,
+        _ => NeutralBrush,
     };
 
     public event PropertyChangedEventHandler? PropertyChanged;

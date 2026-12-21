@@ -30,8 +30,8 @@ public partial class DesktopWidgetWindow : Window
     private const ulong DoubleClickIntervalMs = 400;
     private const double DoubleClickRadius = 6;
     // The card's logical size; the window is fixed to it.
-    private const double CardWidth = 300;
-    private const double CardHeight = 176;
+    private const double CardWidth = 304;
+    private const double CardHeight = 152;
     // The header fades out this long after the pointer leaves, so merely
     // grazing the card does not flash it.
     private const int HeaderExitGraceMs = 250;
@@ -42,9 +42,9 @@ public partial class DesktopWidgetWindow : Window
 
     // The status dot's colours: neutral when nothing is configured, success
     // while every server is online, danger otherwise.
-    private static readonly IBrush NeutralDot = new SolidColorBrush(Color.Parse("#B3FFFFFF"));
-    private static readonly IBrush OnlineDot = new SolidColorBrush(Color.Parse("#2D7D46"));
-    private static readonly IBrush OfflineDot = new SolidColorBrush(Color.Parse("#E5484D"));
+    private static readonly IBrush NeutralDot = new SolidColorBrush(Color.Parse("#73FFFFFF"));
+    private static readonly IBrush OnlineDot = new SolidColorBrush(Color.Parse("#5AD98C"));
+    private static readonly IBrush OfflineDot = new SolidColorBrush(Color.Parse("#FF6B61"));
 
     // The last status counters, so a language change can re-derive the line
     // instead of leaving a stale one behind.
