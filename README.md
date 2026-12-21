@@ -279,14 +279,18 @@ online.
 
 - **Two display modes**, chosen in Preferences:
   - **Numbers** — a full pill sized to the two rate rows (`↓ 1.2 MB/s` over
-    `↑ 340 KB/s`), big mono values with small units and coloured arrows (green
-    download, orange upload). The width is measured for the widest possible
-    rate (`1023 B/s`), so updating speeds never resize the window.
+    `↑ 340 KB/s`), 18 px mono values with small units and coloured arrows
+    (green download, orange upload) inside generous padding. The width is
+    measured for the widest possible rate (`1023 B/s`), so updating speeds
+    never resize the window.
   - **Graph** — a fixed 340×138 rounded card with a rolling one-minute plot:
     download as a smooth green solid curve with a soft area fill, upload as a
-    smooth orange dashed curve, both scaled to the peak of the visible window.
-    The current `↓` / `↑` rates sit in the top corners over a readability fade
-    (no opaque plate), with `60s ago` / `now` beneath.
+    smooth orange dashed curve. The trace is heartbeat-monitor styled: samples
+    are smoothed with a fast rise and slow decay, and the vertical scale decays
+    gradually instead of snapping to each new peak, so the line pulses calmly
+    rather than swinging wildly. The current `↓` / `↑` rates sit in the top
+    corners over a readability fade (no opaque plate), with `60s ago` / `now`
+    beneath.
 - **Hover** (Numbers mode) — the capsule morphs open with a Shima-style spring
   (width leads, height lags slightly, ~8 % overshoot; the horizontal centre
   stays fixed) to list every enabled server's rates (or `Offline`) and the

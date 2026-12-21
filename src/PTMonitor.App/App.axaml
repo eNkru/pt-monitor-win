@@ -443,13 +443,13 @@
         <Style Selector="TextBlock.islandValue">
             <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="FontSize" Value="21" />
+            <Setter Property="FontSize" Value="18" />
             <Setter Property="Foreground" Value="{StaticResource OnIsland}" />
         </Style>
         <Style Selector="TextBlock.islandUnit">
             <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
             <Setter Property="FontWeight" Value="Medium" />
-            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontSize" Value="10.5" />
             <Setter Property="Foreground" Value="{StaticResource OnIsland2}" />
             <Setter Property="Margin" Value="4,0,0,1" />
             <Setter Property="VerticalAlignment" Value="Bottom" />
@@ -457,7 +457,7 @@
         <Style Selector="TextBlock.islandArrow">
             <Setter Property="FontFamily" Value="Segoe UI Symbol, Inter" />
             <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontSize" Value="13" />
             <Setter Property="Foreground" Value="{StaticResource OnIsland}" />
             <Setter Property="Margin" Value="0,0,4,0" />
             <Setter Property="VerticalAlignment" Value="Center" />

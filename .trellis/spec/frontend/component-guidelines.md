@@ -183,7 +183,9 @@ plain `TextBlock`s stay readable without opaque plates and without any
 per-glyph outline. `Views/OutlinedText` was removed together with the
 translucent desktop-widget card; do not reintroduce it. `SpeedGraph` draws
 both series as Catmull-Rom → cubic Bezier smooth curves (control points clamped
-inside the plot); download is solid with an area fill, upload is dashed.
+inside the plot); download is solid with an area fill, upload is dashed. The
+trace is smoothed with an asymmetric EMA (fast rise, slow decay) and scaled by
+a slowly decaying peak tracker, not the raw window peak.
 
 ## Anti-patterns
 

@@ -71,7 +71,7 @@
                      are measured by code-behind so the capsule hugs its data
                      at rest and grows only as far as the breakdown needs. -->
                 <StackPanel x:Name="NumbersView">
-                    <StackPanel x:Name="RateRows" Margin="20,12,20,12" Spacing="2">
+                    <StackPanel x:Name="RateRows" Margin="24,14,24,14" Spacing="3">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock x:Name="DownArrow" Classes="islandArrow dl" />
                             <TextBlock x:Name="DownText" Classes="islandValue" />

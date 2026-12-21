@@ -193,7 +193,12 @@ every frame; that is accepted here because the capsule shape *is* the design.
   `Graph` — `SpeedGraph`, a custom control that draws two overlaid smooth
   series (download `#5AD98C` solid with an area fill, upload `#F0A85E` dashed,
   Catmull-Rom → cubic Bezier with control points clamped inside the plot) over
-  the last 60 one-second samples, scaled to the peak of the visible window. The plot fills the capsule, the
+  the last 60 one-second samples. The plotted trace is a heartbeat-monitor
+  style transform of the raw samples: asymmetric EMA on push (rise 0.55 / fall
+  0.16) so a burst rises promptly and tapers like an ECG pulse, and a slowly
+  decaying peak tracker (`peak = max(peak * 0.95, maxStored, 1)` per sample) so
+  one spike never rescales the whole visible history in one frame; the readouts
+  still show the exact rates. Plot area has a 6 px top inset. The plot fills the capsule, the
   current rates sit in the top corners as plain text over a top readability
   gradient (no `OutlinedText`, no opaque plates), and `60s ago` / `now` labels
   sit along the bottom. No assets, no chart library.
