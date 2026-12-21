@@ -107,6 +107,7 @@ public partial class FloatingSpeedWindow : Window
 
     // The menu is built in code: the server entries follow the configuration
     // and change with it, which XAML cannot express.
+    private readonly MenuItem _preferencesItem = new();
     private readonly MenuItem _hideItem = new();
     private readonly MenuItem _quitItem = new();
 
@@ -127,6 +128,7 @@ public partial class FloatingSpeedWindow : Window
 
     private void BuildMenu()
     {
+        _preferencesItem.Click += (_, _) => AppServices.Instance.ShowPreferences();
         _hideItem.Click += (_, _) => AppServices.Instance.HideFloatingSpeedWindow();
         _quitItem.Click += (_, _) => AppServices.Instance.Quit();
         Chip.ContextMenu = new ContextMenu();
@@ -627,17 +629,27 @@ public partial class FloatingSpeedWindow : Window
     /// The items are flat — a parent menu item would run its own click handler
     /// on every child click.
     /// </summary>
+    private static MenuItem NewDivider()
+    {
+        var divider = new MenuItem { IsEnabled = false, IsHitTestVisible = false, Focusable = false };
+        divider.Classes.Add("menuSeparator");
+        return divider;
+    }
+
     private void RefreshMenu()
     {
+        _preferencesItem.Header = L10n.S("Preferences…");
         _hideItem.Header = L10n.S("Hide floating speed window");
         _quitItem.Header = L10n.S("Quit PT Monitor");
 
         var entries = WebConsoleMenu.Build();
         var items = new List<object>(entries);
+        // The first divider separates the server entries from the fixed items,
+        // so it is only there when a server entry exists.
+        if (entries.Count > 0) items.Add(NewDivider());
+        items.Add(_preferencesItem);
         items.Add(_hideItem);
-        // The divider separates the server entries from the fixed items, so it
-        // is only there when a server entry exists.
-        if (entries.Count > 0) items.Add(new Separator());
+        items.Add(NewDivider());
         items.Add(_quitItem);
         Chip.ContextMenu!.ItemsSource = items;
     }

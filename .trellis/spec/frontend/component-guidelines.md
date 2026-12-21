@@ -150,6 +150,16 @@ copied: `Services/WebConsoleMenu.Build` returns the per-server entries for both
 the desktop widget and the floating chip, so a new server reaches both menus
 and their labels cannot drift.
 
+**Menus are paper cards.** The Avalonia `ContextMenu` / `MenuItem` popup used by
+the floating chip and desktop widget is restyled in `App.axaml` as a warm paper
+card (`PaperCard`, `PaperLine` 1px, radius 16, shadow, 6 px padding) with
+rounded hover-pill `MenuItem` rows (`PaperSoft` on hover, `#E4E0D3` pressed,
+`InkMuted` disabled). Dividers are disabled, hit-test-inert `MenuItem`s with the
+`menuSeparator` class (template = 1 px `PaperLine` border); a plain `Separator`
+control reserves room but does not paint inside the custom template. Build them
+with the local `NewDivider()` helper. The native tray menu (`NativeMenuItem`)
+is not affected.
+
 **A menu parent never carries an action.** `MenuItem.Click` is a *bubbling*
 routed event: a handler on a menu item also runs for clicks on its children.
 The menus used to nest one entry per server under an *Open web UI* parent that

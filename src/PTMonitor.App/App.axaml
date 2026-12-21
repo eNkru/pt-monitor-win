@@ -559,5 +559,71 @@
         <Style Selector="ProgressBar.torrentBar /template/ Border#PART_Indicator">
             <Setter Property="CornerRadius" Value="999" />
         </Style>
+
+        <!-- ============================ Paper context menus ============================ -->
+        <!-- The Avalonia popup used by the floating chip and desktop widget
+             right-click menus (the tray menu is a native menu and unaffected). -->
+        <Style Selector="ContextMenu">
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border Background="{StaticResource PaperCard}"
+                                BorderBrush="{StaticResource PaperLine}"
+                                BorderThickness="1"
+                                CornerRadius="16"
+                                Padding="6"
+                                MinWidth="196"
+                                BoxShadow="0 18 44 4 #3D141413">
+                            <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto">
+                                <ItemsPresenter Name="PART_ItemsPresenter"
+                                                ItemsPanel="{TemplateBinding ItemsPanel}" />
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style Selector="MenuItem">
+            <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border x:Name="menuItemBg" Background="Transparent" CornerRadius="10"
+                                Padding="12,8" Margin="0,1" MinWidth="184">
+                            <ContentPresenter Content="{TemplateBinding Header}"
+                                              ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style Selector="MenuItem:pointerover /template/ Border#menuItemBg">
+            <Setter Property="Background" Value="{StaticResource PaperSoft}" />
+        </Style>
+        <Style Selector="MenuItem:pressed /template/ Border#menuItemBg">
+            <Setter Property="Background" Value="#E4E0D3" />
+        </Style>
+        <Style Selector="MenuItem:disabled">
+            <Setter Property="Foreground" Value="{StaticResource InkMuted}" />
+        </Style>
+        <!-- A disabled, hit-test-inert MenuItem drawn as a hairline: a plain
+             Separator control did not render its line inside our custom
+             ContextMenu template. -->
+        <Style Selector="MenuItem.menuSeparator">
+            <Setter Property="Cursor" Value="Arrow" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border Height="1" Background="{StaticResource PaperLine}" Margin="8,6" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Application.Styles>
 </Application>

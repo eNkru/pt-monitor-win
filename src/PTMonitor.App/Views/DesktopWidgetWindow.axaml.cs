@@ -80,6 +80,7 @@ public partial class DesktopWidgetWindow : Window
 
     // The menu is built in code: the server entries follow the configuration
     // and change with it, which XAML cannot express.
+    private readonly MenuItem _preferencesItem = new();
     private readonly MenuItem _lockItem = new();
     private readonly MenuItem _hideItem = new();
     private readonly MenuItem _quitItem = new();
@@ -115,6 +116,7 @@ public partial class DesktopWidgetWindow : Window
 
     private void BuildMenu()
     {
+        _preferencesItem.Click += (_, _) => AppServices.Instance.ShowPreferences();
         _lockItem.Click += (_, _) => ToggleLock();
         _hideItem.Click += (_, _) => AppServices.Instance.HideDesktopWidget();
         _quitItem.Click += (_, _) => AppServices.Instance.Quit();
@@ -470,19 +472,29 @@ public partial class DesktopWidgetWindow : Window
     /// The items are flat — a parent menu item would run its own click handler
     /// on every child click.
     /// </summary>
+    private static MenuItem NewDivider()
+    {
+        var divider = new MenuItem { IsEnabled = false, IsHitTestVisible = false, Focusable = false };
+        divider.Classes.Add("menuSeparator");
+        return divider;
+    }
+
     private void RefreshMenu()
     {
+        _preferencesItem.Header = L10n.S("Preferences…");
         _lockItem.Header = _locked ? L10n.S("Unlock position") : L10n.S("Lock position");
         _hideItem.Header = L10n.S("Hide desktop widget");
         _quitItem.Header = L10n.S("Quit PT Monitor");
 
         var entries = WebConsoleMenu.Build();
         var items = new List<object>(entries);
+        // The first divider separates the server entries from the fixed items,
+        // so it is only there when a server entry exists.
+        if (entries.Count > 0) items.Add(NewDivider());
+        items.Add(_preferencesItem);
         items.Add(_lockItem);
         items.Add(_hideItem);
-        // The divider separates the server entries from the fixed items, so it
-        // is only there when a server entry exists.
-        if (entries.Count > 0) items.Add(new Separator());
+        items.Add(NewDivider());
         items.Add(_quitItem);
         Card.ContextMenu!.ItemsSource = items;
     }
