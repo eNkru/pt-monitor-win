@@ -129,15 +129,23 @@ Always-on-top black capsule, 100 % opaque body, transparent corners.
   card. Collapse leaves only after a 150 ms grace verified against the OS
   cursor position (`DesktopLayer.CursorPosition`) — Avalonia's pointer-over
   state goes stale while content moves under a stationary cursor.
-- **Graph mode.** Fixed 340×138 body, radius 30. Full-bleed `SpeedGraph`:
-  download green `#5AD98C` solid smooth curve + soft area fill (`0x3D`), upload
-  orange `#F0A85E` dashed (4/3) smooth curve. Catmull-Rom → cubic Bezier with
-  control points clamped inside the plot, 6 px top inset. The trace is a
-  heartbeat-monitor transform: asymmetric EMA on each sample (rise 0.55 / fall
-  0.16) and a slowly decaying peak scale (`peak = max(peak * 0.95, maxStored,
-  1)`) so the line pulses calmly instead of rescaling every spike. Readouts
-  (mono 12) sit in the top corners over a `#CC0A0A0B → transparent` fade;
-  `60s ago` / `now` micro labels at the bottom. No axes, no legend.
+- **Graph mode.** Fixed 340×138 body, radius 30. `SpeedGraph`: download green
+  `#5AD98C` solid smooth curve + vertical gradient area fill (`0x45 → 0x00`),
+  upload orange `#F0A85E` dashed (5/4) smooth curve. The plot is inset by bands
+  measured as a share of the control height (23 % top for the readouts, 20 %
+  bottom for the time labels), so the trace never draws through either label
+  and the same rule holds for the 34 px tall desktop widget. The trace is a
+  heartbeat-monitor transform: asymmetric EMA on each sample (rise 0.34 / fall
+  0.13), then two passes of a `[1 2 1]` average when a sample arrives, so
+  one-second needles are gone. The curve is a cubic Hermite with the tangent
+  from the neighbouring samples and both control points clamped inside the
+  segment's own value range — C1 smooth with no overshoot, so no needle tips,
+  no ripples and nothing drawn outside the capsule. The scale follows the
+  highest **filtered** sample (taken at once when higher, relaxed 8 %/sample
+  when falling, ×1.08 headroom) instead of a separately decaying peak, so a
+  smoothed wave still fills the plot. Readouts (mono 12) sit in the top corners
+  over a `#CC0A0A0B → transparent` fade; `60s ago` / `now` micro labels at the
+  bottom. No axes, no legend.
 - **Win32 region.** `WindowShape.ApplyRoundedRect(hwnd, left, top, width,
   height, radius)` clips the window to the island shape when settled so the
   transparent corners are click-through; the region is **cleared while the
@@ -309,6 +317,6 @@ Frontend coding rules that go with this system live in
     shrinking per value, so speed updates never resize the window.
   - Desktop widget keeps its own visible size (300×148) rather than morphing;
     only the chip animates.
-  - The chip's graph is a display-smoothed trace (EMA + decaying peak), so the
-    plotted line intentionally trails the exact sample for a few seconds; the
-    numeric readouts remain exact.
+  - The chip's graph is a display-smoothed trace (EMA + `[1 2 1]` passes), so
+    the plotted line intentionally trails the exact sample by a couple of
+    seconds; the numeric readouts remain exact.
