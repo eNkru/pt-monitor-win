@@ -196,10 +196,14 @@ The top of the chip carries a `#CC0A0A0B → transparent` gradient overlay, so
 plain `TextBlock`s stay readable without opaque plates and without any
 per-glyph outline. `Views/OutlinedText` was removed together with the
 translucent desktop-widget card; do not reintroduce it. `SpeedGraph` draws
-both series as Catmull-Rom → cubic Bezier smooth curves (control points clamped
-inside the plot); download is solid with an area fill, upload is dashed. The
-trace is smoothed with an asymmetric EMA (fast rise, slow decay) and scaled by
-a slowly decaying peak tracker, not the raw window peak.
+the plot between two height-relative bands (top = readout row, bottom = time
+labels) so the trace never crosses either label, and both series are cubic
+Hermite curves whose control points are clamped inside each segment's own y
+range — smooth, no overshoot, no needles. Download is solid with a gradient
+area fill, upload is dashed. On top of the asymmetric EMA (fast rise, slow
+decay) every sample is smoothed with two `[1 2 1]` passes, and the scale follows
+the highest filtered sample (instant rise, 8 %/sample relaxation downward, ×1.08
+headroom) rather than the raw window peak.
 
 ## Anti-patterns
 

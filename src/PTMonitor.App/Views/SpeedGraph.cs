@@ -6,15 +6,25 @@ namespace PTMonitor.App.Views;
 
 /// <summary>
 /// Rolling two-series speed graph, drawn at runtime (no assets): download in
-/// green as a solid smooth curve with a soft area fill, upload in orange as a
-/// dashed smooth curve, overlaid on one plot with the newest sample at the
-/// right. Both series share the visible scale so their heights are comparable.
+/// green as a solid smooth curve with a soft vertical area fill, upload in
+/// orange as a dashed smooth curve, overlaid on one plot with the newest sample
+/// at the right. Both series share the visible scale so their heights are
+/// comparable.
 /// <para>
-/// The plotted trace is a heartbeat-monitor style transform of the raw
-/// samples: an asymmetric EMA (fast attack, slow decay) so a burst rises
-/// promptly and tapers like an ECG pulse instead of cliff-dropping, plus a
-/// slowly decaying peak scale so one spike never rescales the visible history
-/// in a single frame. The readouts still show the exact rates.
+/// The plotted trace is a heartbeat-monitor style transform of the raw samples:
+/// an asymmetric EMA (quick attack, slower decay) so a burst rises promptly and
+/// tapers like a pulse instead of cliff-dropping, plus a peak scale that relaxes
+/// instead of snapping so the visible history never rescales in one frame. The
+/// readouts still show the exact rates.
+/// </para>
+/// <para>
+/// One sample per second is noisy, so the drawn line is filtered twice more: two
+/// passes of a [1 2 1] average over the stored samples remove the one-second
+/// needles, and the curve itself is a cubic Hermite whose control points are
+/// clamped inside the segment's own value range. That clamp is what keeps the
+/// line calm: no overshoot, no needle tips, no flattened corners where an
+/// overshoot used to be clipped, just one continuous smooth wave. The scale
+/// follows the filtered peak, so a smoothed wave still fills the plot.
 /// </para>
 /// </summary>
 public sealed class SpeedGraph : Control
@@ -22,21 +32,44 @@ public sealed class SpeedGraph : Control
     /// <summary>Samples kept; at the one-per-second tick this is one minute.</summary>
     public const int Capacity = 60;
 
-    private const double TopInset = 6;
-    private const double RiseAlpha = 0.55;
-    private const double FallAlpha = 0.16;
-    private const double PeakDecay = 0.95;
+    // Plot bands, as a share of the control height: the top band is the row of
+    // readouts, the bottom band is the "60s ago / now" labels. The trace is
+    // scaled inside what is left, so it never draws through either label, and
+    // the same rule works for the 34 px tall desktop widget.
+    private const double TopBand = 0.23;
+    private const double BottomBand = 0.2;
+    private const double MinBand = 4;
+    private const double MaxTopBand = 32;
+    private const double MaxBottomBand = 27;
+    private const double RiseAlpha = 0.34;
+    private const double FallAlpha = 0.13;
+    // How fast the visible scale relaxes toward the window peak (per sample).
+    // A new high is taken at once (a spike is never clipped), a falling peak
+    // relaxes smoothly so the trace grows back into the plot instead of sitting
+    // squashed against the bottom for the rest of the minute.
+    private const double PeakFall = 0.08;
+    // Scale headroom, so the top of the highest peak has a little air and never
+    // sits on the band edge like a clipped line.
+    private const double PeakHeadroom = 1.08;
 
     private static readonly Color DownColor = Color.Parse("#5AD98C");
     private static readonly Color UpColor = Color.Parse("#F0A85E");
+    private static readonly IBrush DownArea = AreaBrush(DownColor);
 
     private readonly double[] _down = new double[Capacity];
     private readonly double[] _up = new double[Capacity];
+    private readonly double[] _ordered = new double[Capacity];
+    private readonly double[] _scratch = new double[Capacity];
+    private readonly double[] _downPlot = new double[Capacity];
+    private readonly double[] _upPlot = new double[Capacity];
     private int _start;
     private int _count;
     private double _downTrace;
     private double _upTrace;
     private double _peak = 1;
+    // The filtered trace and the peak scale only change when a sample arrives,
+    // not on a resize repaint.
+    private bool _plotDirty = true;
 
     /// <summary>Appends one aggregate sample and repaints.</summary>
     public void Push(long down, long up)
@@ -60,14 +93,9 @@ public sealed class SpeedGraph : Control
             _start = (_start + 1) % Capacity;
         }
 
-        // The vertical scale follows the highest plotted value, but decays
-        // slowly instead of snapping to the raw window peak every frame.
-        var maxStored = 1.0;
-        for (var i = 0; i < _count; i++)
-        {
-            maxStored = Math.Max(maxStored, Math.Max(_down[(_start + i) % Capacity], _up[(_start + i) % Capacity]));
-        }
-        _peak = Math.Max(_peak * PeakDecay, maxStored);
+        // The scale is recomputed in Render from the filtered trace: that is
+        // what is drawn, so a smoothed peak also fills the plot.
+        _plotDirty = true;
         InvalidateVisual();
     }
 
@@ -83,25 +111,28 @@ public sealed class SpeedGraph : Control
         var width = Bounds.Width;
         var height = Bounds.Height;
         if (width <= 4 || height <= 4 || _count == 0) return;
+        if (_plotDirty) RefreshPlot();
 
-        var peak = Math.Max(1, _peak);
-        var bottom = height - 1;
-        var top = Math.Min(TopInset, bottom);
-        var down = BuildPoints(_down, width, bottom, top, peak);
-        var up = BuildPoints(_up, width, bottom, top, peak);
+        var peak = Math.Max(1, _peak * PeakHeadroom);
+        var bottom = height - Math.Clamp(height * BottomBand, MinBand, MaxBottomBand);
+        var top = Math.Clamp(height * TopBand, MinBand, MaxTopBand);
+        if (bottom - top < 6) return;
 
-        RenderSeries(context, down, DownColor, top, bottom, filled: true, dashed: false, thickness: 1.8);
-        RenderSeries(context, up, UpColor, top, bottom, filled: false, dashed: true, thickness: 1.6);
+        var down = BuildPoints(_downPlot, width, bottom, top, peak);
+        var up = BuildPoints(_upPlot, width, bottom, top, peak);
+
+        RenderSeries(context, down, DownColor, DownArea, bottom, filled: true, dashed: false, thickness: 1.8);
+        RenderSeries(context, up, UpColor, null, bottom, filled: false, dashed: true, thickness: 1.6);
     }
 
-    private Point[] BuildPoints(double[] values, double width, double bottom, double top, double peak)
+    private Point[] BuildPoints(double[] plot, double width, double bottom, double top, double peak)
     {
         var step = width / (Capacity - 1);
         var usable = Math.Max(1, bottom - top);
         var points = new Point[_count];
         for (var i = 0; i < _count; i++)
         {
-            var rate = Math.Max(0, values[(_start + i) % Capacity]);
+            var rate = Math.Max(0, plot[i]);
             var x = width - (_count - 1 - i) * step;
             var y = bottom - rate / peak * usable;
             points[i] = new Point(x, Math.Clamp(y, top, bottom));
@@ -109,11 +140,57 @@ public sealed class SpeedGraph : Control
         return points;
     }
 
+    /// <summary>
+    /// Rebuilds the filtered trace both series are drawn from and relaxes the
+    /// visible scale toward its new peak. Runs once per sample, not per repaint.
+    /// </summary>
+    private void RefreshPlot()
+    {
+        Filter(_down, _downPlot);
+        Filter(_up, _upPlot);
+        _plotDirty = false;
+
+        var visiblePeak = 1.0;
+        for (var i = 0; i < _count; i++)
+        {
+            visiblePeak = Math.Max(visiblePeak, Math.Max(_downPlot[i], _upPlot[i]));
+        }
+        // A new high is taken at once (a spike is never clipped); a falling peak
+        // relaxes smoothly, so the trace grows back into the plot instead of
+        // sitting squashed against the bottom for the rest of the minute.
+        _peak = Math.Max(visiblePeak, _peak + (visiblePeak - _peak) * PeakFall);
+    }
+
+    /// <summary>
+    /// Two passes of a 1-2-1 average over the stored samples, oldest to newest,
+    /// into <paramref name="destination"/>. Ends are clamped so the newest sample
+    /// (the tail at "now") is never pulled by a sample that does not exist.
+    /// </summary>
+    private void Filter(double[] values, double[] destination)
+    {
+        for (var i = 0; i < _count; i++)
+        {
+            _ordered[i] = values[(_start + i) % Capacity];
+        }
+        Average(_ordered, _scratch);
+        Average(_scratch, destination);
+    }
+
+    private void Average(double[] source, double[] destination)
+    {
+        for (var i = 0; i < _count; i++)
+        {
+            var previous = source[Math.Max(0, i - 1)];
+            var next = source[Math.Min(_count - 1, i + 1)];
+            destination[i] = (previous + source[i] * 2 + next) * 0.25;
+        }
+    }
+
     private void RenderSeries(
         DrawingContext context,
         Point[] points,
         Color color,
-        double top,
+        IBrush? area,
         double bottom,
         bool filled,
         bool dashed,
@@ -129,26 +206,25 @@ public sealed class SpeedGraph : Control
             return;
         }
 
-        if (filled)
+        if (filled && area is not null)
         {
-            var area = new StreamGeometry();
-            using (var geometry = area.Open())
+            var outline = new StreamGeometry();
+            using (var geometry = outline.Open())
             {
                 geometry.BeginFigure(new Point(points[0].X, bottom), true);
                 geometry.LineTo(points[0]);
-                AppendSmoothCurve(geometry, points, top, bottom);
+                AppendSmoothCurve(geometry, points);
                 geometry.LineTo(new Point(points[^1].X, bottom));
                 geometry.EndFigure(true);
             }
-            context.DrawGeometry(
-                new SolidColorBrush(Color.FromArgb(0x3D, color.R, color.G, color.B)), null, area);
+            context.DrawGeometry(area, null, outline);
         }
 
         var line = new StreamGeometry();
         using (var geometry = line.Open())
         {
             geometry.BeginFigure(points[0], false);
-            AppendSmoothCurve(geometry, points, top, bottom);
+            AppendSmoothCurve(geometry, points);
             geometry.EndFigure(false);
         }
 
@@ -157,16 +233,18 @@ public sealed class SpeedGraph : Control
             LineCap = PenLineCap.Round,
             LineJoin = PenLineJoin.Round,
         };
-        if (dashed) pen.DashStyle = new DashStyle(new double[] { 4, 3 }, 0);
+        if (dashed) pen.DashStyle = new DashStyle([5, 4], 0);
         context.DrawGeometry(null, pen, line);
     }
 
     /// <summary>
-    /// Catmull-Rom through the sample points, converted to cubic Beziers. Control
-    /// points are clamped to the plot so an overshoot can never draw outside the
-    /// capsule or into the readout band.
+    /// Cubic Hermite through the sample points, tangent taken from the
+    /// neighbouring samples and both control points clamped into the segment's
+    /// own y range. The clamp makes the curve C1-smooth with no overshoot, so
+    /// the line can never poke above a peak, dip below a valley or draw outside
+    /// the capsule.
     /// </summary>
-    private static void AppendSmoothCurve(StreamGeometryContext geometry, Point[] points, double top, double bottom)
+    private static void AppendSmoothCurve(StreamGeometryContext geometry, Point[] points)
     {
         for (var i = 0; i < points.Length - 1; i++)
         {
@@ -175,13 +253,27 @@ public sealed class SpeedGraph : Control
             var next = points[i + 1];
             var afterNext = i + 2 < points.Length ? points[i + 2] : points[i + 1];
 
-            var c1 = new Point(
-                current.X + (next.X - previous.X) / 6,
-                Math.Clamp(current.Y + (next.Y - previous.Y) / 6, top, bottom));
-            var c2 = new Point(
-                next.X - (afterNext.X - current.X) / 6,
-                Math.Clamp(next.Y - (afterNext.Y - current.Y) / 6, top, bottom));
+            var span = Math.Max(0.001, next.X - current.X);
+            var riseIn = (next.Y - previous.Y) / Math.Max(0.001, next.X - previous.X);
+            var riseOut = (afterNext.Y - current.Y) / Math.Max(0.001, afterNext.X - current.X);
+
+            var low = Math.Min(current.Y, next.Y);
+            var high = Math.Max(current.Y, next.Y);
+            var c1 = new Point(current.X + span / 3, Math.Clamp(current.Y + riseIn * span / 3, low, high));
+            var c2 = new Point(next.X - span / 3, Math.Clamp(next.Y - riseOut * span / 3, low, high));
             geometry.CubicBezierTo(c1, c2, next);
         }
     }
+
+    /// <summary>A top-down fade, so the area under the curve has no hard edge at the bottom.</summary>
+    private static IBrush AreaBrush(Color color) => new LinearGradientBrush
+    {
+        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+        EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+        GradientStops =
+        {
+            new GradientStop(Color.FromArgb(0x45, color.R, color.G, color.B), 0),
+            new GradientStop(Color.FromArgb(0x00, color.R, color.G, color.B), 1),
+        },
+    };
 }

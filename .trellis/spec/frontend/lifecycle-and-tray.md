@@ -200,17 +200,25 @@ every frame; that is accepted here because the capsule shape *is* the design.
   mono 21 + small `unit`, `ByteRateFormatter.Rate` split by
   `Services/RateParts.Split`) with `—` when `Aggregate.OnlineServers == 0`;
   `Graph` — `SpeedGraph`, a custom control that draws two overlaid smooth
-  series (download `#5AD98C` solid with an area fill, upload `#F0A85E` dashed,
-  Catmull-Rom → cubic Bezier with control points clamped inside the plot) over
-  the last 60 one-second samples. The plotted trace is a heartbeat-monitor
-  style transform of the raw samples: asymmetric EMA on push (rise 0.55 / fall
-  0.16) so a burst rises promptly and tapers like an ECG pulse, and a slowly
-  decaying peak tracker (`peak = max(peak * 0.95, maxStored, 1)` per sample) so
-  one spike never rescales the whole visible history in one frame; the readouts
-  still show the exact rates. Plot area has a 6 px top inset. The plot fills the capsule, the
-  current rates sit in the top corners as plain text over a top readability
-  gradient (no `OutlinedText`, no opaque plates), and `60s ago` / `now` labels
-  sit along the bottom. No assets, no chart library.
+  series (download `#5AD98C` solid with a gradient area fill, upload `#F0A85E`
+  dashed) over the last 60 one-second samples. The plot sits between two
+  height-relative bands (23 % top = readout row, 20 % bottom = `60s ago` /
+  `now`) so the trace never draws through a label, which also holds for the
+  34 px tall desktop widget. Each series is a cubic Hermite curve through the
+  samples with its control points clamped inside the segment's own y range:
+  C1 smooth with no overshoot, so there are no needle tips and no ripples. The
+  plotted trace is a heartbeat-monitor style transform of the raw samples:
+  asymmetric EMA on push (rise 0.34 / fall 0.13) so a burst rises promptly and
+  tapers like a pulse, then two `[1 2 1]` averages over the stored samples so a
+  one-second needle does not become a spike in the line. The scale follows the
+  highest *filtered* sample — taken at once when it rises, relaxed 8 %/sample
+  when it falls, ×1.08 headroom — so a smoothed wave still fills the plot and
+  the vertical scale never snaps; the readouts still show the exact rates. The
+  filtered trace and the scale are recomputed once per sample, not per repaint,
+  so a resize or a morph frame cannot move the curve. The current rates sit in
+  the top corners as plain text over a top readability gradient (no
+  `OutlinedText`, no opaque plates), and `60s ago` / `now` labels sit along the
+  bottom. No assets, no chart library.
 - Gesture: a drag (crossing the 4 px threshold) calls `BeginMoveDrag` and
   saves the position; **a single click does nothing** — the chip no longer
   opens the panel. **A double left-click** (two clicks in the same spot within
